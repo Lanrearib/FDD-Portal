@@ -64,8 +64,8 @@ test.describe("Update v2: counsellor operations", () => {
   test("the overview milestone queue sends Form C and lists dated milestones", async ({ page }) => {
     await page.goto("/staff");
     const q = page.locator("#milestones");
-    await expect(q.getByText("Attire videos due")).toBeVisible();
-    await expect(q.getByText("Announcement 1 of 3")).toBeVisible();
+    await expect(q.getByText("Attire videos due").first()).toBeVisible();
+    await expect(q.getByText("Announcement 1 of 3").first()).toBeVisible();
     await q.getByRole("button", { name: "Send Form C" }).click();
     await expect(page.getByText("Form C sent to Kunle Ajayi and Bisi Martins.")).toBeVisible();
     await expect(q.getByText("Sent", { exact: true })).toBeVisible();

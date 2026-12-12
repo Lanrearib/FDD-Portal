@@ -5,11 +5,12 @@ import { Check, FileOutput, Megaphone, Shirt } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/components/toast";
 import { Button, ButtonLink, StatusPill } from "@/components/ui";
-import { daysBetween, formatDay, weddingMilestones } from "@/lib/milestones";
+import { daysBetween, formatDay, MOCK_TODAY, weddingMilestones } from "@/lib/milestones";
 
 /* Update v2 §4.4 and §5: date-driven milestones for every couple with a confirmed wedding date. */
-const TODAY = "2026-10-15";
-const couples = [
+const TODAY = MOCK_TODAY;
+const couples: { names: string; wedding: string; href: string; attire: string; attireDone?: boolean }[] = [
+  { names: "Chidi Obi and Ada Nnaji", wedding: "2026-10-31", href: "/staff/candidates", attire: "2 of 3 approved; the chief bridesmaid’s outfit is missing" },
   { names: "Kunle Ajayi and Bisi Martins", wedding: "2026-12-05", href: "/staff/candidates/c7", attire: "0 of 3 videos in" },
   { names: "Wale Adisa and Ronke Bello", wedding: "2026-11-07", href: "/staff/candidates/c15", attire: "1 of 3 approved, 1 to review" },
 ];
@@ -21,19 +22,21 @@ function items(): Item[] {
   for (const c of couples) {
     const m = weddingMilestones(c.wedding);
     out.push({ id: `${c.names}-formC`, kind: "formC", title: "Send Form C (Marriage Registry)", who: c.names, date: m.formC, href: c.href });
-    out.push({ id: `${c.names}-attire`, kind: "attire", title: "Attire videos due", who: c.names, date: m.attire, href: c.href, note: c.attire });
+    if (!c.attireDone) out.push({ id: `${c.names}-attire`, kind: "attire", title: "Attire videos due", who: c.names, date: m.attire, href: c.href, note: c.attire });
     m.announcementSundays.forEach((d, i) =>
       out.push({ id: `${c.names}-a${i}`, kind: "announcement", title: `Announcement ${i + 1} of 3`, who: c.names, date: d, href: c.href, note: "Added to the Sunday notices automatically" }),
     );
   }
   // Show the next two weeks, plus anything already overdue that isn't done.
-  return out.filter((x) => daysBetween(TODAY, x.date) <= 14 && daysBetween(TODAY, x.date) >= (x.kind === "formC" ? -60 : 0)).sort((a, b) => a.date.localeCompare(b.date));
+  return out
+    .filter((x) => daysBetween(TODAY, x.date) <= 14 && daysBetween(TODAY, x.date) >= (x.kind === "announcement" ? 0 : -60))
+    .sort((a, b) => a.date.localeCompare(b.date));
 }
 
 const icons = { formC: FileOutput, attire: Shirt, announcement: Megaphone };
 
 export function MilestoneQueue() {
-  const [sent, setSent] = useState<Record<string, boolean>>({ "Wale Adisa and Ronke Bello-formC": true });
+  const [sent, setSent] = useState<Record<string, boolean>>({ "Wale Adisa and Ronke Bello-formC": true, "Chidi Obi and Ada Nnaji-formC": true });
   const { toast, toastNode } = useToast();
   const list = items().filter((x) => !(x.kind === "formC" && sent[x.id] && daysBetween(TODAY, x.date) < 0));
 
@@ -81,7 +84,9 @@ export function MilestoneQueue() {
                 )
               ) : (
                 <>
-                  <StatusPill tone={x.kind === "attire" ? "action" : "info"}>{days === 0 ? "Today" : `In ${days} day${days === 1 ? "" : "s"}`}</StatusPill>
+                  <StatusPill tone={days < 0 ? "bad" : x.kind === "attire" ? "action" : "info"}>
+                    {days < 0 ? `Overdue by ${-days} day${days === -1 ? "" : "s"}` : days === 0 ? "Today" : `In ${days} day${days === 1 ? "" : "s"}`}
+                  </StatusPill>
                   <ButtonLink href={x.href} size="sm" variant="secondary">
                     Open
                   </ButtonLink>

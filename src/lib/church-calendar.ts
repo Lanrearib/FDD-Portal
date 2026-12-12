@@ -9,9 +9,9 @@
     still fall in the future and counselling has time to run.
 */
 
-import { addDays, daysBetween, weekday, type ISODay } from "./milestones";
+import { addDays, daysBetween, MOCK_TODAY, weekday, type ISODay } from "./milestones";
 
-export const CALENDAR_TODAY: ISODay = "2026-10-15";
+export const CALENDAR_TODAY: ISODay = MOCK_TODAY;
 export const MIN_LEAD_DAYS = 70;
 
 /** Weekdays the church has approved as wedding days (public holidays). */

@@ -25,7 +25,7 @@ import { Checkbox, Field, Input, Select, Textarea } from "@/components/form";
 import { Modal } from "@/components/modal";
 import { Avatar, Button, Card, StatusPill, type Tone } from "@/components/ui";
 import { calendarDay, canConfirm } from "@/lib/church-calendar";
-import { formatDay, weddingMilestones } from "@/lib/milestones";
+import { announcementPlan, attireOverdue, formatDay, weddingMilestones } from "@/lib/milestones";
 import { pastorById } from "@/lib/reference";
 import type { CaseRecord, Panel, Session } from "./case-data";
 
@@ -1300,12 +1300,14 @@ function Wedding({ record, panel, act }: { record: CaseRecord; panel: Extract<Pa
   const [attire, setAttire] = useState(panel.attire);
   const [returningIdx, setReturningIdx] = useState<number | null>(null);
   const day = (d: string) => formatDay(d, { weekday: "short", day: "numeric", month: "short" });
+  const plan = announcementPlan(panel.wedding);
+  const overdue = attireOverdue(panel.wedding, attire.map((a) => a.status));
   const schedule = [
-    { label: "Form C (Marriage Registry) sent", when: day(m.formC), done: Boolean(panel.formCSent) },
-    { label: "Wedding formalities notice", when: day(m.formalitiesNotice), done: Boolean(panel.formalitiesStarted) },
-    { label: "Attire videos due", when: day(m.attire), done: attire.every((a) => a.status === "Approved") },
-    ...m.announcementSundays.map((d, i) => ({ label: `Announcement ${i + 1} of 3`, when: day(d), done: false })),
-    { label: "Worship reminders", when: m.worshipReminders.map(day).join(" and "), done: false },
+    { label: "Form C (Marriage Registry) sent", when: day(m.formC), done: Boolean(panel.formCSent), notify: "The couple" },
+    { label: "Attire videos due", when: day(m.attire), done: attire.every((a) => a.status === "Approved"), notify: "The couple" },
+    ...plan.items
+      .filter((x) => x.key !== "wedding")
+      .map((x) => ({ label: x.label, when: day(x.date), done: x.status === "Done", notify: x.notify })),
   ];
 
   return (
@@ -1316,6 +1318,11 @@ function Wedding({ record, panel, act }: { record: CaseRecord; panel: Extract<Pa
       title={`${record.firstName} and ${panel.partner}: attire and milestones`}
       intro="Dates come from the confirmed wedding date. Late attire is flagged here but never moves the announcements."
     >
+      {overdue && (
+        <p role="alert" className="mt-5 rounded-[14px] bg-bad-soft/60 p-3.5 text-[14px]">
+          Attire is overdue: not every video was approved by {day(m.attire)}. Follow up with the couple. The announcement dates don’t change.
+        </p>
+      )}
       <h3 className="mt-6 text-[14px] font-semibold">Attire videos</h3>
       <ul className="mt-2 divide-y divide-line/80 rounded-[14px] ring-1 ring-line">
         {attire.map((a, i) => (
@@ -1372,7 +1379,10 @@ function Wedding({ record, panel, act }: { record: CaseRecord; panel: Extract<Pa
             <span className={clsx("flex size-5 shrink-0 items-center justify-center rounded-full", x.done ? "bg-ok-soft text-ok" : "bg-sunken text-muted")}>
               {x.done ? <Check className="size-3" strokeWidth={3} aria-hidden /> : <Clock className="size-3" aria-hidden />}
             </span>
-            <span className="flex-1">{x.label}</span>
+            <span className="flex-1">
+              {x.label}
+              {x.notify && <span className="block text-[12px] text-muted">{x.notify}</span>}
+            </span>
             <span className="text-muted tabular-nums">{x.when}</span>
           </li>
         ))}

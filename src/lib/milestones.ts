@@ -63,3 +63,48 @@ export const daysBetween = (from: ISODay, to: ISODay) => Math.round((toTime(to) 
 export function formatDay(day: ISODay, opts: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" }) {
   return new Intl.DateTimeFormat("en-GB", { ...opts, timeZone: "UTC" }).format(new Date(toTime(day)));
 }
+
+/** The prototype’s “today”, shared by every mock screen. */
+export const MOCK_TODAY: ISODay = "2026-10-15";
+
+export type PlanStatus = "Done" | "Today" | "Upcoming";
+
+export interface PlanItem {
+  key: string;
+  label: string;
+  date: ISODay;
+  /** Who is told, for notices and reminders (Update v2 §5). */
+  notify?: string;
+  status: PlanStatus;
+}
+
+const statusOn = (date: ISODay, today: ISODay): PlanStatus => {
+  const d = daysBetween(today, date);
+  return d < 0 ? "Done" : d === 0 ? "Today" : "Upcoming";
+};
+
+/**
+ * Announcement management (Update v2 §2.1 step 15, §3, §5): triggered by the confirmed wedding date
+ * alone. Attire is deliberately not an input, so late attire can never move these dates.
+ */
+export function announcementPlan(wedding: ISODay, today: ISODay = MOCK_TODAY) {
+  const m = weddingMilestones(wedding);
+  const items: PlanItem[] = [
+    { key: "formalities", label: "Wedding formalities notice", date: m.formalitiesNotice, notify: "Counsellor, Pastor and the couple" },
+    { key: "worship-fri", label: "Worship reminder", date: m.worshipReminders[0], notify: "Counsellor" },
+    { key: "worship-sat", label: "Worship reminder", date: m.worshipReminders[1], notify: "Counsellor" },
+    ...m.announcementSundays.map((d, i) => ({ key: `sunday-${i + 1}`, label: `Announcement ${i + 1} of 3`, date: d, notify: "Read in church" })),
+    { key: "wedding", label: "Wedding day", date: wedding },
+  ].map((x) => ({ ...x, status: statusOn(x.date, today) }));
+  const [first, , last] = m.announcementSundays;
+  const overall =
+    daysBetween(today, first) > 0 ? "Scheduled" : daysBetween(today, last) >= 0 ? "In Progress" : "Completed";
+  return { start: first, end: last, weeks: 3, items, status: overall as "Scheduled" | "In Progress" | "Completed" };
+}
+
+export type AttireStatus = "Pending Submission" | "Submitted" | "Under Review" | "Approved" | "Correction Required";
+
+/** Attire is overdue once the due date has passed and any item is not yet approved. It is only a flag. */
+export function attireOverdue(wedding: ISODay, statuses: AttireStatus[], today: ISODay = MOCK_TODAY): boolean {
+  return daysBetween(today, weddingMilestones(wedding).attire) < 0 && statuses.some((s) => s !== "Approved");
+}

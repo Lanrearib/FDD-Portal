@@ -8,9 +8,9 @@
 import type { StageView } from "@/components/journey-path";
 import type { Tone } from "@/components/ui";
 import { buildJourney, done, STATUS } from "./journey";
-import { formatDay, weddingMilestones } from "./milestones";
+import { formatDay, weddingMilestones, type AttireStatus } from "./milestones";
 
-export type PersonaId = "new" | "funke" | "chiamaka" | "adaeze" | "tunde" | "daniel" | "zainab" | "yemi" | "seyi" | "tobi" | "kunle";
+export type PersonaId = "new" | "funke" | "chiamaka" | "adaeze" | "tunde" | "daniel" | "zainab" | "yemi" | "seyi" | "tobi" | "kunle" | "ronke";
 
 export interface NextAction {
   tone: Tone;
@@ -49,6 +49,16 @@ export interface AppointmentView {
 
 /** The brother’s letter to the Marriage Counsellor after the nuclear introduction (Update v2 §3). */
 export type LetterStatus = "Not Submitted" | "Submitted" | "Under Review" | "Approved" | "Returned for Correction";
+
+/** One of the three attire videos (Update v2 §2.1 step 14). */
+export interface AttireItem {
+  item: "Bride’s gown" | "Groom’s suit" | "Chief bridesmaid’s outfit";
+  /** Who uploads it. */
+  by: "brother" | "sister";
+  status: AttireStatus;
+  when?: string;
+  note?: string;
+}
 
 /** Wedding date chosen from the church calendar (Update v2 §3). */
 export type DateStatus = "Choose" | "Proposed" | "Pending Confirmation" | "Confirmed";
@@ -134,6 +144,9 @@ export interface Persona {
   partner?: { name: string; firstName: string };
   nuclear?: { heldOn: string; letter: LetterStatus; returnNote?: string };
   dateChoice?: { status: DateStatus; date?: string; proposedBy?: string };
+  /** Form C (Marriage Registry): the counsellor sends it six weeks before the wedding. */
+  formC?: { sentOn?: string };
+  attire?: AttireItem[];
   next: NextAction;
   checks: Check[];
   appointment: AppointmentView | null;
@@ -770,6 +783,12 @@ const kunle: Persona = {
   partner: { name: "Bisi Martins", firstName: "Bisi" },
   nuclear: { heldOn: "Saturday 27 September", letter: "Approved" },
   dateChoice: { status: "Confirmed", date: KUNLE_WEDDING },
+  formC: {},
+  attire: [
+    { item: "Bride’s gown", by: "sister", status: "Pending Submission" },
+    { item: "Groom’s suit", by: "brother", status: "Pending Submission" },
+    { item: "Chief bridesmaid’s outfit", by: "sister", status: "Pending Submission" },
+  ],
   next: {
     tone: "info",
     status: "Scheduled",
@@ -1059,5 +1078,91 @@ const tobi: Persona = {
   sessions: outline.map((x, i) => (i === 0 ? { ...x, status: "scheduled", when: "Thu 30 Oct, 11:00", where: "Ikeja Zone Family Office" } : x)),
 };
 
-export const personas: Record<PersonaId, Persona> = { new: femi, funke, chiamaka, adaeze, tunde, daniel, zainab, yemi, seyi, tobi, kunle };
+/* ---------------- Ronke: wedding in three weeks, attire due ---------------- */
+
+const RONKE_WEDDING = "2026-11-07";
+const ronkeMilestones = weddingMilestones(RONKE_WEDDING);
+
+const ronke: Persona = {
+  ...yemi,
+  id: "ronke",
+  name: "Ronke Bello",
+  firstName: "Ronke",
+  profileRef: "FD-4T7H2L",
+  proposalRef: "APP-26-0301",
+  email: "ronke.bello@example.com",
+  phone: "+234 809 555 0188",
+  dob: "14 April 1995",
+  registered: "4 Jun 2026",
+  profileConfirmed: "4 Jun 2026",
+  partner: { name: "Wale Adisa", firstName: "Wale" },
+  stages: buildJourney("sister", {
+    pastor: done("Pastor Grace Bello referred you on 6 Jun"),
+    meeting: done("Held 11 Jun"),
+    decision: done("Approved to proceed on 11 Jun"),
+    form: done("Submitted 13 Jun"),
+    consent: done("Accepted 20 Jun"),
+    response: done("You accepted Wale’s proposal on 2 Jul"),
+    couple: done("Held together on 10 Jul"),
+    nuclear: done("Wale’s letter was approved on 25 Jul"),
+    date: done("Saturday 7 November 2026, confirmed on the church calendar"),
+    counselling: { state: "waiting", status: "In Progress", detail: "Session 5 of 5 on Wed 22 Oct" },
+    formC: done(`Sent ${formatDay(ronkeMilestones.formC)}`),
+    attire: { state: "action", status: "Under Review", detail: `1 of 3 approved; due ${formatDay(ronkeMilestones.attire)}` },
+    announcements: { state: "waiting", status: "Scheduled", detail: `Starts Sunday ${formatDay(ronkeMilestones.announcementSundays[0], { day: "numeric", month: "short" })}` },
+  }),
+  decision: { outcome: "approved", when: "11 Jun" },
+  form: { status: "submitted", submittedOn: "13 Jun" },
+  nuclear: { heldOn: "Saturday 19 July", letter: "Approved" },
+  dateChoice: { status: "Confirmed", date: RONKE_WEDDING },
+  weddingDate: RONKE_WEDDING,
+  formC: { sentOn: formatDay(ronkeMilestones.formC) },
+  attire: [
+    { item: "Bride’s gown", by: "sister", status: "Under Review", when: "Yesterday, 19:12" },
+    { item: "Groom’s suit", by: "brother", status: "Approved", when: "13 Oct" },
+    { item: "Chief bridesmaid’s outfit", by: "sister", status: "Pending Submission" },
+  ],
+  next: {
+    tone: "action",
+    status: "Due Sat 17 Oct",
+    due: formatDay(ronkeMilestones.attire),
+    title: "Upload the chief bridesmaid’s outfit video",
+    body: "Attire videos are due three weeks before your wedding, on Saturday 17 October. Your gown is with Sis. Ngozi Okafor and Wale’s suit is approved.",
+    primary: { label: "Upload the video", href: "/portal/wedding#attire", icon: "upload" },
+    secondary: { label: "See your announcement dates", href: "/portal/wedding#announcements" },
+    footnote: "Your announcement Sundays are fixed by your wedding date and don’t change if attire is late.",
+  },
+  checks: [
+    { label: "Pastor Grace Bello", meta: "Referred you on 6 Jun", tone: "ok", state: "done" },
+    { label: "Initial counsellor meeting", meta: "Held 11 Jun", tone: "ok", state: "done" },
+    { label: "Approval to proceed", meta: "Approved 11 Jun", tone: "ok", state: "done" },
+  ],
+  appointment: {
+    status: "scheduled",
+    kind: "Counselling session 5",
+    day: "22",
+    month: "Oct",
+    weekday: "Wed",
+    dateLabel: "Wednesday 22 October",
+    time: "17:00 to 18:15",
+    mode: "Video call",
+    with: "Sis. Ngozi Okafor",
+  },
+  identity: { status: "verified", docType: "National ID card", when: "14 Jun" },
+  consent: { status: "accepted", versions: [{ version: 1, fileName: "consent-bello.pdf", uploaded: "18 Jun, 20:00", status: "Accepted" }] },
+  updates: [
+    { icon: "check", tone: "ok", title: "Groom’s suit approved", body: "Reviewed by Sis. Ngozi Okafor.", when: "Mon 13 Oct, 10:00" },
+    { icon: "mail", tone: "info", title: "Wedding formalities notice", body: "Four Sundays to go. Your counsellor and Pastor have been told too.", when: "Sun 11 Oct, 08:00" },
+    { icon: "file", tone: "ok", title: "Form C sent", body: "For the Marriage Registry. Check your email.", when: `Sat ${formatDay(ronkeMilestones.formC, { day: "numeric", month: "short" })}, 09:00` },
+  ],
+  messages: [
+    { id: "m1", from: "counsellor", author: "Sis. Ngozi Okafor", body: "Form C is on its way to you both by email. Please take it to the Marriage Registry.", when: "26 Sep, 09:05" },
+  ],
+  unread: 0,
+  proposal: { kind: "active", partnerFirstName: "Wale", caseRef: "PC-26-0064", acceptedOn: "2 July" },
+  history: [],
+  sessions: outline.map((x, i) => (i < 4 ? { ...x, status: "completed", note: "Signed off. Both attended." } : { ...x, status: "scheduled", when: "Wed 22 Oct, 17:00", where: "Video call" })),
+};
+
+export const personas: Record<PersonaId, Persona> = { new: femi, funke, chiamaka, adaeze, tunde, daniel, zainab, yemi, seyi, tobi, kunle, ronke };
 export const personaIds = Object.keys(personas) as PersonaId[];

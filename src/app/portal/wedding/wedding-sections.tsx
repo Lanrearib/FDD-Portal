@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { CalendarHeart, Check, ChevronLeft, ChevronRight, Clock, FileText, Lock, RotateCcw, Send } from "lucide-react";
+import { AlertTriangle, CalendarHeart, Check, ChevronLeft, ChevronRight, Clock, FileText, Lock, Megaphone, RotateCcw, Send, Video } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { FileDrop } from "@/components/file-drop";
@@ -9,12 +9,12 @@ import { Field, Textarea } from "@/components/form";
 import { useStageUpdate } from "@/components/portal/stage-context";
 import { Button, Card, StatusPill, type Tone } from "@/components/ui";
 import { blackoutDates, bookedDates, calendarDay, monthGrid, type DayStatus } from "@/lib/church-calendar";
-import { formatDay, weddingMilestones } from "@/lib/milestones";
-import type { DateStatus, LetterStatus, Persona } from "@/lib/portal-data";
+import { announcementPlan, attireOverdue, daysBetween, formatDay, MOCK_TODAY, weddingMilestones, type AttireStatus } from "@/lib/milestones";
+import type { AttireItem, DateStatus, LetterStatus, Persona } from "@/lib/portal-data";
 
-function Section({ title, status, tone, children }: { title: string; status?: string; tone?: Tone; children: React.ReactNode }) {
+function Section({ id, title, status, tone, children }: { id?: string; title: string; status?: string; tone?: Tone; children: React.ReactNode }) {
   return (
-    <section className="mt-7" aria-label={title}>
+    <section id={id} className="mt-7 scroll-mt-6" aria-label={title}>
       <Card className="p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="t-h2">{title}</h2>
@@ -345,6 +345,165 @@ export function DateSection({ persona, forced }: { persona: Persona; forced?: Da
           ))}
         </p>
       )}
+    </Section>
+  );
+}
+
+/* ---------------- Form C (Marriage Registry) ---------------- */
+
+export function FormCSection({ persona }: { persona: Persona }) {
+  if (!persona.weddingDate || !persona.formC) return null;
+  const due = weddingMilestones(persona.weddingDate).formC;
+  const sent = persona.formC.sentOn;
+  const days = daysBetween(MOCK_TODAY, due);
+  return (
+    <Section id="form-c" title="Form C (Marriage Registry)" status={sent ? "Sent" : "Upcoming"} tone={sent ? "ok" : "info"}>
+      <p className="mt-2 max-w-[60ch] text-[14.5px] leading-relaxed text-ink-2">
+        {sent
+          ? `${persona.counsellor.name} sent Form C to you both on ${sent}. Take it to the Marriage Registry, and ask your counsellor if anything is unclear.`
+          : `${persona.counsellor.name} sends Form C to you both six weeks before your wedding, by ${formatDay(due, { weekday: "long", day: "numeric", month: "long" })}${days > 0 ? `, in ${days} days` : ""}. You don’t need to do anything until then.`}
+      </p>
+    </Section>
+  );
+}
+
+/* ---------------- Attire videos ---------------- */
+
+const attireTone: Record<AttireStatus, Tone> = {
+  "Pending Submission": "action",
+  Submitted: "wait",
+  "Under Review": "wait",
+  Approved: "ok",
+  "Correction Required": "bad",
+};
+
+export function AttireSection({ persona }: { persona: Persona }) {
+  const updateStage = useStageUpdate();
+  const [items, setItems] = useState<AttireItem[]>(persona.attire ?? []);
+  const [open, setOpen] = useState<number | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  if (!persona.weddingDate || !persona.attire) return null;
+  const due = weddingMilestones(persona.weddingDate).attire;
+  const days = daysBetween(MOCK_TODAY, due);
+  const overdue = attireOverdue(persona.weddingDate, items.map((x) => x.status));
+  const approved = items.filter((x) => x.status === "Approved").length;
+  const partner = persona.partner?.firstName ?? "your partner";
+
+  return (
+    <Section id="attire" title="Attire videos" status={overdue ? "Overdue" : `${approved} of 3 approved`} tone={overdue ? "bad" : approved === 3 ? "ok" : "info"}>
+      <p className="mt-2 max-w-[60ch] text-[14.5px] leading-relaxed text-ink-2">
+        A short video of each outfit, front and back, due {formatDay(due, { weekday: "long", day: "numeric", month: "long" })}
+        {days > 0 ? `, in ${days} days` : days === 0 ? ", today" : ""}. Your counsellor approves each one or asks for a change.
+      </p>
+      {overdue && (
+        <p role="alert" className="mt-4 flex gap-3 rounded-[14px] bg-bad-soft/60 p-3.5 text-[14px]">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-bad" aria-hidden />
+          The deadline has passed. Please upload what’s left as soon as you can. Your announcement dates stay the same.
+        </p>
+      )}
+      <ul className="mt-5 divide-y divide-line/80 rounded-[14px] ring-1 ring-line">
+        {items.map((a, i) => {
+          const mine = a.by === persona.gender;
+          const canUpload = mine && (a.status === "Pending Submission" || a.status === "Correction Required");
+          return (
+            <li key={a.item} className="p-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <Video className="size-4 shrink-0 text-muted" aria-hidden />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[14.5px] font-medium">{a.item}</p>
+                  <p className="text-[12.5px] text-muted">
+                    {a.when
+                      ? `${mine ? "You" : partner} uploaded it ${a.when.replace(/^Yesterday/, "yesterday").replace(/^\d/, "on $&")}`
+                      : mine
+                        ? "You upload this"
+                        : `${partner} uploads this`}
+                  </p>
+                </div>
+                <StatusPill tone={attireTone[a.status]}>{a.status}</StatusPill>
+                {canUpload && open !== i && (
+                  <Button size="sm" onClick={() => { setOpen(i); setFile(null); setError(null); }}>
+                    Upload video
+                  </Button>
+                )}
+              </div>
+              {a.note && <p className="mt-3 rounded-[12px] bg-bad-soft/50 p-3 text-[13.5px]">{a.note}</p>}
+              {open === i && (
+                <form
+                  noValidate
+                  className="animate-rise mt-4 space-y-3"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!file) return setError("Choose a video to upload.");
+                    const next = items.map((x, j) => (j === i ? { ...x, status: "Submitted" as const, when: "just now", note: undefined } : x));
+                    setItems(next);
+                    setOpen(null);
+                    const left = next.filter((x) => x.status === "Pending Submission" || x.status === "Correction Required").length;
+                    updateStage("attire", {
+                      state: left ? "action" : "waiting",
+                      status: left ? "Awaiting Candidate" : "Under Review",
+                      detail: `${next.filter((x) => x.status === "Approved").length} of 3 approved, ${left} still to upload`,
+                      waitingOn: left ? undefined : persona.counsellor.name,
+                    });
+                  }}
+                >
+                  <FileDrop kind="video" label={`${a.item} video`} hint="MP4 or MOV, up to 100 MB" maxMb={100} file={file} onChange={(f) => { setFile(f); setError(null); }} error={error} />
+                  <div className="flex gap-2">
+                    <Button type="submit">Send video</Button>
+                    <Button variant="ghost" onClick={() => setOpen(null)}>
+                      Cancel
+                    </Button>
+                  </div>
+                </form>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </Section>
+  );
+}
+
+/* ---------------- Announcements ---------------- */
+
+export function AnnouncementsSection({ persona }: { persona: Persona }) {
+  if (!persona.weddingDate) return null;
+  const plan = announcementPlan(persona.weddingDate);
+  const day = (d: string) => formatDay(d, { weekday: "short", day: "numeric", month: "short" });
+  return (
+    <Section id="announcements" title="Announcements" status={plan.status} tone={plan.status === "Completed" ? "ok" : plan.status === "In Progress" ? "info" : "neutral"}>
+      <p className="mt-2 max-w-[60ch] text-[14.5px] leading-relaxed text-ink-2">
+        Your wedding is announced in church on the three Sundays before it, set by your confirmed wedding date.
+      </p>
+      <dl className="mt-5 grid gap-3 text-[13.5px] sm:grid-cols-4">
+        {[
+          ["Starts", day(plan.start)],
+          ["Ends", day(plan.end)],
+          ["Runs for", `${plan.weeks} weeks`],
+          ["Wedding", day(persona.weddingDate)],
+        ].map(([k, v]) => (
+          <div key={k} className="rounded-[14px] bg-sunken/70 p-3">
+            <dt className="text-muted">{k}</dt>
+            <dd className="mt-0.5 font-semibold">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <ol className="mt-5 space-y-2.5">
+        {plan.items.map((x) => (
+          <li key={x.key} className="flex items-center gap-3 text-[14px]">
+            <span className={clsx("flex size-7 shrink-0 items-center justify-center rounded-full", x.status === "Done" ? "bg-ok-soft text-ok" : x.status === "Today" ? "bg-ink text-white" : "bg-sunken text-muted")}>
+              {x.status === "Done" ? <Check className="size-3.5" strokeWidth={3} aria-hidden /> : x.key.startsWith("sunday") ? <Megaphone className="size-3.5" aria-hidden /> : <Clock className="size-3.5" aria-hidden />}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-medium">{x.label}</p>
+              {x.notify && <p className="text-[12.5px] text-muted">{x.notify}</p>}
+            </div>
+            <span className="text-ink-2 tabular-nums">{day(x.date)}</span>
+            <span className="sr-only">{x.status}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-5 text-[12.5px] text-muted">These dates come from the calendar only. Late attire is followed up separately and never moves them.</p>
     </Section>
   );
 }

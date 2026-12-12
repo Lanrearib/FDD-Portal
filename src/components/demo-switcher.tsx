@@ -39,7 +39,8 @@ const groups: { title: string; screens: { href: string; label: string }[] }[] = 
       { href: "/portal/as/yemi", label: "Yemi: book couple appointment" },
       { href: "/portal/as/seyi", label: "Seyi: send nuclear letter" },
       { href: "/portal/as/tobi", label: "Tobi: choose wedding date" },
-      { href: "/portal/as/kunle", label: "Kunle: wedding date set" },
+      { href: "/portal/as/kunle", label: "Kunle: in counselling, Form C due" },
+      { href: "/portal/as/ronke", label: "Ronke: attire due, announcements next" },
     ],
   },
   {

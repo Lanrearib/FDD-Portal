@@ -1,8 +1,8 @@
 import clsx from "clsx";
-import { Check, Clock, Lock, MapPin } from "lucide-react";
+import { CalendarHeart, Check, Clock, Lock, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import { PageHeader, PortalFrame } from "@/components/portal/portal-frame";
-import { Card, StatusPill } from "@/components/ui";
+import { ButtonLink, Card, StatusPill } from "@/components/ui";
 import { getPersona } from "@/lib/portal";
 
 export const metadata: Metadata = { title: "Counselling programme" };
@@ -50,6 +50,19 @@ export default async function CounsellingPage() {
               {done} of {sessions.length} signed off
             </p>
           </div>
+
+          {p.dateChoice && p.dateChoice.status !== "Confirmed" && (
+            <Card className="mt-5 flex flex-wrap items-center gap-4 bg-peach-soft/60 p-5 shadow-none">
+              <CalendarHeart className="size-5 shrink-0" aria-hidden />
+              <div className="min-w-[220px] flex-1">
+                <p className="text-[15px] font-semibold">Choose your wedding date as counselling begins</p>
+                <p className="text-[13.5px] text-ink-2">Form C, attire and your announcements are all dated from it.</p>
+              </div>
+              <ButtonLink href="/portal/wedding" size="sm">
+                Open the church calendar
+              </ButtonLink>
+            </Card>
+          )}
 
           <p className="mt-4 text-[13.5px] text-muted">
             The topics are listed here so you know what’s ahead. What’s discussed in each session stays between you and your counsellor.

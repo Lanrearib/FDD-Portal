@@ -10,6 +10,11 @@ const ACCEPT: Record<string, string[]> = {
   "image/png": [".png"],
 };
 
+const VIDEO: Record<string, string[]> = {
+  "video/mp4": [".mp4"],
+  "video/quicktime": [".mov"],
+};
+
 export function formatBytes(n: number) {
   if (n < 1024 * 1024) return `${Math.max(1, Math.round(n / 1024))} KB`;
   return `${(n / (1024 * 1024)).toFixed(1)} MB`;
@@ -22,6 +27,7 @@ export function FileDrop({
   file,
   onChange,
   error: externalError,
+  kind = "document",
 }: {
   label: string;
   hint?: string;
@@ -29,6 +35,8 @@ export function FileDrop({
   file: File | null;
   onChange: (f: File | null) => void;
   error?: string | null;
+  /** “video” accepts MP4 and MOV (attire videos); “document” accepts PDF, JPG and PNG. */
+  kind?: "document" | "video";
 }) {
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -50,8 +58,8 @@ export function FileDrop({
   const accept = (f: File | undefined) => {
     if (!f) return;
     const ext = `.${f.name.split(".").pop()?.toLowerCase()}`;
-    const okType = Object.entries(ACCEPT).some(([mime, exts]) => f.type === mime || exts.includes(ext));
-    if (!okType) return setError(`“${f.name}” isn’t a PDF, JPG or PNG. Choose a different file.`);
+    const okType = Object.entries(kind === "video" ? VIDEO : ACCEPT).some(([mime, exts]) => f.type === mime || exts.includes(ext));
+    if (!okType) return setError(`“${f.name}” isn’t ${kind === "video" ? "an MP4 or MOV video" : "a PDF, JPG or PNG"}. Choose a different file.`);
     if (f.size > maxMb * 1024 * 1024) return setError(`“${f.name}” is ${formatBytes(f.size)}. Files must be ${maxMb} MB or smaller.`);
     setError(null);
     onChange(f);
@@ -119,7 +127,7 @@ export function FileDrop({
             ref={inputRef}
             id={id}
             type="file"
-            accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+            accept={kind === "video" ? ".mp4,.mov,video/mp4,video/quicktime" : ".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"}
             className="sr-only"
             aria-labelledby={`${id}-label`}
             aria-describedby={shownError ? `${id}-error` : undefined}
