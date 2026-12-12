@@ -9,9 +9,9 @@
 @theme {
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
 
-  /* Palette test (branch palette-test): blue primary, navy secondary, cool greys. */
-  --color-primary: #5a81fa;
-  --color-primary-strong: #2c3d8f;
+  /* Palette test (branch palette-test): navy primary, bright blue accent, cool greys. */
+  --color-primary: #2c3d8f;
+  --color-primary-strong: #1f2c6b;
   --color-primary-soft: #e3eaff;
 
   --color-canvas-top: #dfe6f7;
@@ -29,8 +29,8 @@
   --color-line: #e7eaf3;
   --color-line-strong: #d3d8e8;
 
-  /* The old peach accent (current step, highlights) becomes navy; lilac becomes navy too. */
-  --color-peach: #2c3d8f;
+  /* Navy leads; the brighter blue marks the current step and highlights. */
+  --color-peach: #5a81fa;
   --color-peach-soft: #e3eaff;
   --color-lilac: #2c3d8f;
   --color-lilac-soft: #e6e9f7;
@@ -41,8 +41,8 @@
   --color-wait-soft: #fbf0da;
   --color-bad: #c2412f;
   --color-bad-soft: #fde7e3;
-  --color-info: #3f63d8;
-  --color-info-soft: #e7edfe;
+  --color-info: #2c3d8f;
+  --color-info-soft: #e6e9f7;
 
   --radius-frame: 28px;
   --radius-panel: 22px;
