@@ -140,7 +140,7 @@ function ReturnForm({
               }}
               className={clsx(
                 "h-9 rounded-full px-3.5 text-[13.5px] transition-colors",
-                reason === r.label ? "bg-ink text-white" : "bg-surface text-ink-2 ring-1 ring-line-strong hover:bg-sunken",
+                reason === r.label ? "bg-primary text-white" : "bg-surface text-ink-2 ring-1 ring-line-strong hover:bg-sunken",
               )}
             >
               {r.label}
@@ -160,7 +160,7 @@ function ReturnForm({
             setError(null);
           }}
           placeholder="Choose a reason to start with a suggested message."
-          className="mt-2 w-full resize-y rounded-field bg-frame px-3.5 py-3 text-[14px] leading-relaxed ring-1 ring-line placeholder:text-faint focus:bg-surface focus:ring-ink focus:outline-none"
+          className="mt-2 w-full resize-y rounded-field bg-frame px-3.5 py-3 text-[14px] leading-relaxed ring-1 ring-line placeholder:text-faint focus:bg-surface focus:ring-primary focus:outline-none"
         />
         {error && (
           <p role="alert" className="mt-2 text-[13px] font-medium text-bad">
@@ -554,8 +554,8 @@ function AppointmentRequest({ record, panel, act }: { record: CaseRecord; panel:
             <label
               key={p.date}
               className={clsx(
-                "cursor-pointer rounded-[14px] bg-surface p-3.5 ring-1 transition-shadow has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink",
-                choice === i ? "ring-2 ring-ink" : "ring-line-strong hover:ring-ink/40",
+                "cursor-pointer rounded-[14px] bg-surface p-3.5 ring-1 transition-shadow has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary",
+                choice === i ? "ring-2 ring-primary" : "ring-line-strong hover:ring-ink/40",
               )}
             >
               <input type="radio" name="pref" className="sr-only" checked={choice === i} onChange={() => { setChoice(i); setTime(""); setError(null); }} />
@@ -905,7 +905,7 @@ function Counselling({ record, panel, act }: { record: CaseRecord; panel: Extrac
         {sessions.map((s, i) => (
           <li key={s.id} className="rounded-[14px] bg-surface ring-1 ring-line/80">
             <div className="flex flex-wrap items-center gap-3 p-3.5">
-              <span className={clsx("flex size-8 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold", s.status === "completed" ? "bg-ink text-white" : s.status === "scheduled" ? "bg-info-soft text-info" : "bg-sunken text-muted")}>
+              <span className={clsx("flex size-8 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold", s.status === "completed" ? "bg-primary text-white" : s.status === "scheduled" ? "bg-info-soft text-info" : "bg-sunken text-muted")}>
                 {s.status === "completed" ? <Check className="size-4" strokeWidth={2.75} aria-hidden /> : i + 1}
               </span>
               <div className="min-w-0 flex-1">
@@ -1174,7 +1174,7 @@ function Screening({ record, panel, act }: { record: CaseRecord; panel: Extract<
             }}
             className={clsx(
               "rounded-[14px] p-3.5 text-left ring-1 transition-colors",
-              outcome === o.key ? "bg-ink text-white ring-ink" : "bg-surface ring-line-strong hover:bg-sunken",
+              outcome === o.key ? "bg-primary text-white ring-primary" : "bg-surface ring-line-strong hover:bg-sunken",
             )}
           >
             <span className="block text-[14px] font-semibold">{o.label}</span>

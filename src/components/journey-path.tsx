@@ -60,7 +60,7 @@ function StageList({ stages, items, focusIndex }: { stages: StageView[]; items: 
                 className={clsx(
                   "absolute top-8 bottom-0 left-[13.5px] w-px",
                   stage.state === "done" && nextDone
-                    ? "bg-ink"
+                    ? "bg-primary"
                     : stage.state === "done"
                       ? "bg-line-strong"
                       : "border-l border-dashed border-line-strong",
@@ -106,7 +106,7 @@ function Node({ state, index }: { state: StageState; index: number }) {
   const base = "relative z-10 flex size-7 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold";
   if (state === "done")
     return (
-      <span className={clsx(base, "bg-ink text-white")}>
+      <span className={clsx(base, "bg-primary text-white")}>
         <Check className="size-3.5" strokeWidth={3} aria-hidden />
       </span>
     );

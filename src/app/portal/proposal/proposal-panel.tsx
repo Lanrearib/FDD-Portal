@@ -11,7 +11,7 @@ import { useStageUpdate } from "@/components/portal/stage-context";
 function CodeDisplay({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="flex flex-wrap items-center gap-4 rounded-card bg-ink p-5 text-white sm:p-6">
+    <div className="flex flex-wrap items-center gap-4 rounded-card bg-primary p-5 text-white sm:p-6">
       <div className="flex-1">
         <p className="text-[13px] text-white/70">Your proposal code</p>
         <p className="mt-1 text-[34px] leading-none font-semibold tracking-[0.12em] tabular-nums">{code}</p>
@@ -205,8 +205,8 @@ function Respond({ partner, sharedOn, caseRef, code }: { partner: string; shared
               <label
                 key={o.key}
                 className={clsx(
-                  "flex cursor-pointer gap-3 rounded-card bg-surface p-4 ring-1 transition-shadow has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink",
-                  on ? "ring-2 ring-ink" : "ring-line-strong hover:ring-ink/40",
+                  "flex cursor-pointer gap-3 rounded-card bg-surface p-4 ring-1 transition-shadow has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary",
+                  on ? "ring-2 ring-primary" : "ring-line-strong hover:ring-ink/40",
                 )}
               >
                 <input
@@ -220,7 +220,7 @@ function Respond({ partner, sharedOn, caseRef, code }: { partner: string; shared
                     setError(null);
                   }}
                 />
-                <span className={clsx("flex size-10 shrink-0 items-center justify-center rounded-full", on ? "bg-ink text-white" : "bg-sunken text-ink-2")}>
+                <span className={clsx("flex size-10 shrink-0 items-center justify-center rounded-full", on ? "bg-primary text-white" : "bg-sunken text-ink-2")}>
                   <Icon className="size-5" aria-hidden />
                 </span>
                 <span>

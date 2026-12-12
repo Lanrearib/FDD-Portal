@@ -88,7 +88,7 @@ export function NewProposalFlow({ persona }: { persona: Persona }) {
             aria-current={i === step ? "step" : undefined}
             className={clsx(
               "flex h-8 items-center gap-2 rounded-full pr-3.5 pl-1.5 text-[13px] font-medium",
-              i === step ? "bg-ink text-white" : i < step ? "bg-surface text-ink ring-1 ring-line" : "text-muted ring-1 ring-line",
+              i === step ? "bg-primary text-white" : i < step ? "bg-surface text-ink ring-1 ring-line" : "text-muted ring-1 ring-line",
             )}
           >
             <span className={clsx("flex size-5 items-center justify-center rounded-full text-[11px]", i === step ? "bg-white/20" : "bg-sunken")}>
@@ -143,7 +143,7 @@ export function NewProposalFlow({ persona }: { persona: Persona }) {
               Each proposal starts with a fresh referral. Your Pastor gets a new private link, then you meet the counsellor again.
             </p>
             {pastor && !changing ? (
-              <div className="flex flex-wrap items-center gap-4 rounded-card bg-surface p-4 ring-2 ring-ink">
+              <div className="flex flex-wrap items-center gap-4 rounded-card bg-surface p-4 ring-2 ring-primary">
                 <Avatar name={pastor.name} size={44} />
                 <div className="min-w-0 flex-1">
                   <p className="text-[15px] font-semibold">{pastor.name}</p>

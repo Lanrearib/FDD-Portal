@@ -46,7 +46,7 @@ function Ladder({ steps, current }: { steps: string[]; current: string }) {
             aria-current={i === at ? "step" : undefined}
             className={clsx(
               "inline-flex h-7 items-center gap-1.5 rounded-full px-3",
-              i < at ? "bg-ok-soft text-ok" : i === at ? "bg-ink font-medium text-white" : "bg-sunken text-muted",
+              i < at ? "bg-ok-soft text-ok" : i === at ? "bg-primary font-medium text-white" : "bg-sunken text-muted",
             )}
           >
             {i < at && <Check className="size-3.5" strokeWidth={2.75} aria-hidden />}
@@ -144,7 +144,7 @@ export function NuclearSection({ persona }: { persona: Persona }) {
 /* ---------------- Wedding date from the church calendar ---------------- */
 
 const dayStyle: Record<DayStatus, string> = {
-  available: "bg-surface font-semibold ring-1 ring-line-strong hover:ring-ink",
+  available: "bg-surface font-semibold ring-1 ring-line-strong hover:ring-primary",
   booked: "bg-bad-soft/50 text-bad/70 line-through",
   blackout: "bg-sunken text-faint line-through",
   sunday: "text-faint",
@@ -197,7 +197,7 @@ function Calendar({ selected, onSelect }: { selected: string | null; onSelect: (
               onClick={() => onSelect(c.date)}
               className={clsx(
                 "flex h-11 items-center justify-center rounded-[10px] text-[14px] tabular-nums transition-colors disabled:cursor-not-allowed",
-                selected === c.date ? "bg-ink font-semibold text-white ring-ink" : dayStyle[c.status],
+                selected === c.date ? "bg-primary font-semibold text-white ring-primary" : dayStyle[c.status],
               )}
             >
               {Number(c.date.slice(8))}
@@ -491,7 +491,7 @@ export function AnnouncementsSection({ persona }: { persona: Persona }) {
       <ol className="mt-5 space-y-2.5">
         {plan.items.map((x) => (
           <li key={x.key} className="flex items-center gap-3 text-[14px]">
-            <span className={clsx("flex size-7 shrink-0 items-center justify-center rounded-full", x.status === "Done" ? "bg-ok-soft text-ok" : x.status === "Today" ? "bg-ink text-white" : "bg-sunken text-muted")}>
+            <span className={clsx("flex size-7 shrink-0 items-center justify-center rounded-full", x.status === "Done" ? "bg-ok-soft text-ok" : x.status === "Today" ? "bg-primary text-white" : "bg-sunken text-muted")}>
               {x.status === "Done" ? <Check className="size-3.5" strokeWidth={3} aria-hidden /> : x.key.startsWith("sunday") ? <Megaphone className="size-3.5" aria-hidden /> : <Clock className="size-3.5" aria-hidden />}
             </span>
             <div className="min-w-0 flex-1">

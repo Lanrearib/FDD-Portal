@@ -52,7 +52,7 @@ export default function Start() {
                 href={c.href}
                 className="group flex items-center gap-4 rounded-card bg-surface p-5 shadow-card ring-1 ring-line/70 transition-shadow hover:ring-ink/40"
               >
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-sunken text-ink transition-colors group-hover:bg-ink group-hover:text-white">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-sunken text-ink transition-colors group-hover:bg-primary group-hover:text-white">
                   <Icon className="size-5" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">

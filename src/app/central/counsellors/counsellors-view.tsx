@@ -336,7 +336,7 @@ export function CounsellorsView() {
                   const f = e.target.files?.[0];
                   if (f) setCsv(await f.text());
                 }}
-                className="mt-2 block w-full text-[14px] file:mr-3 file:h-9 file:rounded-full file:border-0 file:bg-ink file:px-4 file:text-[13px] file:font-medium file:text-white"
+                className="mt-2 block w-full text-[14px] file:mr-3 file:h-9 file:rounded-full file:border-0 file:bg-primary file:px-4 file:text-[13px] file:font-medium file:text-white"
               />
             </label>
             <Field label="Or paste the rows" hint={<button type="button" className="underline underline-offset-4" onClick={() => setCsv(SAMPLE)}>Prototype: load a sample with some mistakes</button>}>

@@ -17,7 +17,7 @@ export function Toast({ toast, onDone }: { toast: ToastState; onDone: () => void
   return (
     <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-[70] flex justify-center px-4">
       {toast && (
-        <div className="animate-rise pointer-events-auto flex items-center gap-2.5 rounded-full bg-ink py-2 pr-2 pl-3 text-[14px] text-white shadow-pop">
+        <div className="animate-rise pointer-events-auto flex items-center gap-2.5 rounded-full bg-primary py-2 pr-2 pl-3 text-[14px] text-white shadow-pop">
           <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-white/15">
             <Check className="size-3.5" strokeWidth={3} aria-hidden />
           </span>

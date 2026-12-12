@@ -100,7 +100,7 @@ export function Inbox() {
             <label className="relative block">
               <span className="sr-only">Search conversations</span>
               <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" aria-hidden />
-              <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name…" className="h-10 w-full rounded-full bg-frame pr-4 pl-10 text-[14px] ring-1 ring-line placeholder:text-faint focus:bg-surface focus:ring-ink focus:outline-none" />
+              <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name…" className="h-10 w-full rounded-full bg-frame pr-4 pl-10 text-[14px] ring-1 ring-line placeholder:text-faint focus:bg-surface focus:ring-primary focus:outline-none" />
             </label>
           </div>
           <ul>
@@ -126,7 +126,7 @@ export function Inbox() {
                       </span>
                     </span>
                     {c.unread > 0 && (
-                      <span className="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full bg-ink text-[11px] font-semibold text-white">
+                      <span className="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-white">
                         {c.unread}
                         <span className="sr-only"> unread</span>
                       </span>
@@ -166,7 +166,7 @@ export function Inbox() {
                   <li key={m.id} className={clsx("flex gap-3", m.from === "staff" && "flex-row-reverse")}>
                     <Avatar name={m.from === "staff" ? currentStaff.name : active.name} size={30} />
                     <div className={clsx("max-w-[78%]", m.from === "staff" && "text-right")}>
-                      <div className={clsx("inline-block rounded-[16px] px-4 py-2.5 text-left text-[14px] leading-relaxed", m.from === "staff" ? "rounded-tr-[6px] bg-ink text-white" : "rounded-tl-[6px] bg-sunken")}>{m.body}</div>
+                      <div className={clsx("inline-block rounded-[16px] px-4 py-2.5 text-left text-[14px] leading-relaxed", m.from === "staff" ? "rounded-tr-[6px] bg-primary text-white" : "rounded-tl-[6px] bg-sunken")}>{m.body}</div>
                       <p className="mt-1 text-[12px] text-muted">
                         {m.from === "staff" ? "You" : active.name.split(" ")[0]}, {m.when}
                       </p>
@@ -186,7 +186,7 @@ export function Inbox() {
                 <label htmlFor={inputId} className="sr-only">
                   Reply to {active.name}
                 </label>
-                <div className="flex items-end gap-2 rounded-[18px] bg-surface p-2 ring-1 ring-line-strong focus-within:ring-2 focus-within:ring-ink">
+                <div className="flex items-end gap-2 rounded-[18px] bg-surface p-2 ring-1 ring-line-strong focus-within:ring-2 focus-within:ring-primary">
                   <textarea id={inputId} rows={2} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={`Reply to ${active.name.split(" ")[0]}`} className="min-h-11 flex-1 resize-none bg-transparent px-2 py-1.5 text-[14.5px] placeholder:text-faint focus:outline-none" />
                   <Button type="submit" size="icon" disabled={!draft.trim()} aria-label="Send reply">
                     <Send className="size-4" aria-hidden />

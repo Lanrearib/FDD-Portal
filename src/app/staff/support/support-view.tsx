@@ -109,7 +109,7 @@ export function SupportView() {
             type="button"
             aria-selected={filter === f}
             onClick={() => setFilter(f)}
-            className={clsx("h-8 rounded-full px-3.5 text-[13px] font-medium transition-colors", filter === f ? "bg-ink text-white" : "text-ink-2 ring-1 ring-line hover:bg-sunken")}
+            className={clsx("h-8 rounded-full px-3.5 text-[13px] font-medium transition-colors", filter === f ? "bg-primary text-white" : "text-ink-2 ring-1 ring-line hover:bg-sunken")}
           >
             {f === "all" ? "All" : f}
           </button>
@@ -131,7 +131,7 @@ export function SupportView() {
                   }}
                   className="group flex w-full flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 text-left transition-colors hover:bg-frame/70 sm:px-6"
                 >
-                  <span className={clsx("flex size-10 shrink-0 items-center justify-center rounded-full", r.type === "Couple counselling" ? "bg-lilac-soft text-[#5b4aa6]" : "bg-peach-soft text-[#a4472a]")}>
+                  <span className={clsx("flex size-10 shrink-0 items-center justify-center rounded-full", r.type === "Couple counselling" ? "bg-lilac-soft text-primary-strong" : "bg-peach-soft text-primary-strong")}>
                     <Icon className="size-[18px]" aria-hidden />
                   </span>
                   <span className="min-w-[180px] flex-1">

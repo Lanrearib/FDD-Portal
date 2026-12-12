@@ -60,7 +60,7 @@ export function Field({
 }
 
 const controlBase =
-  "w-full rounded-field bg-surface text-[15px] text-ink ring-1 ring-line-strong transition-shadow placeholder:text-faint hover:ring-ink/30 focus:ring-2 focus:ring-ink focus:outline-none aria-invalid:ring-2 aria-invalid:ring-bad disabled:bg-sunken disabled:text-muted";
+  "w-full rounded-field bg-surface text-[15px] text-ink ring-1 ring-line-strong transition-shadow placeholder:text-faint hover:ring-ink/30 focus:ring-2 focus:ring-primary focus:outline-none aria-invalid:ring-2 aria-invalid:ring-bad disabled:bg-sunken disabled:text-muted";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   // Email addresses, phone numbers and codes aren't words; don't spellcheck them.
@@ -126,7 +126,7 @@ export function Checkbox({
             checked={checked}
             onChange={(e) => onChange(e.target.checked)}
             aria-invalid={!!error || undefined}
-            className="peer size-5 cursor-pointer appearance-none rounded-[6px] bg-surface ring-1 ring-line-strong checked:bg-ink checked:ring-ink focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:outline-none aria-invalid:ring-bad"
+            className="peer size-5 cursor-pointer appearance-none rounded-[6px] bg-surface ring-1 ring-line-strong checked:bg-primary checked:ring-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none aria-invalid:ring-bad"
           />
           <Check className="pointer-events-none absolute inset-0 m-auto size-3.5 text-white opacity-0 peer-checked:opacity-100" strokeWidth={3} aria-hidden />
         </span>
@@ -174,8 +174,8 @@ export function ChoiceCards<T extends string>({
             <label
               key={o.value}
               className={clsx(
-                "relative flex cursor-pointer gap-3 rounded-card bg-surface p-4 ring-1 transition-shadow has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink",
-                selected ? "ring-2 ring-ink" : "ring-line-strong hover:ring-ink/40",
+                "relative flex cursor-pointer gap-3 rounded-card bg-surface p-4 ring-1 transition-shadow has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary",
+                selected ? "ring-2 ring-primary" : "ring-line-strong hover:ring-ink/40",
               )}
             >
               <input
@@ -187,7 +187,7 @@ export function ChoiceCards<T extends string>({
                 className="sr-only"
               />
               {o.icon && (
-                <span className={clsx("flex size-10 shrink-0 items-center justify-center rounded-full", selected ? "bg-ink text-white" : "bg-sunken text-ink-2")}>
+                <span className={clsx("flex size-10 shrink-0 items-center justify-center rounded-full", selected ? "bg-primary text-white" : "bg-sunken text-ink-2")}>
                   {o.icon}
                 </span>
               )}
@@ -199,7 +199,7 @@ export function ChoiceCards<T extends string>({
                 aria-hidden
                 className={clsx(
                   "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full ring-1",
-                  selected ? "bg-ink ring-ink" : "ring-line-strong",
+                  selected ? "bg-primary ring-primary" : "ring-line-strong",
                 )}
               >
                 {selected && <span className="size-2 rounded-full bg-white" />}
@@ -288,7 +288,7 @@ export function CodeInput({
           }}
           onFocus={(e) => e.target.select()}
           className={clsx(
-            "h-14 w-11 rounded-field bg-surface text-center text-[22px] font-semibold tabular-nums ring-1 transition-shadow focus:ring-2 focus:ring-ink focus:outline-none sm:w-12",
+            "h-14 w-11 rounded-field bg-surface text-center text-[22px] font-semibold tabular-nums ring-1 transition-shadow focus:ring-2 focus:ring-primary focus:outline-none sm:w-12",
             invalid ? "ring-2 ring-bad" : "ring-line-strong",
           )}
         />
@@ -325,7 +325,7 @@ export function Switch({
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={clsx("relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors", checked ? "bg-ink" : "bg-line-strong")}
+        className={clsx("relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors", checked ? "bg-primary" : "bg-line-strong")}
       >
         <span className={clsx("absolute top-0.5 size-5 rounded-full bg-white shadow transition-transform", checked ? "translate-x-[22px]" : "translate-x-0.5")} />
       </button>

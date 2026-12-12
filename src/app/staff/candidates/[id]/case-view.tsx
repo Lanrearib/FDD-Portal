@@ -241,7 +241,7 @@ function Messages({ record, messages, onSend }: { record: CaseRecord; messages: 
           <li key={m.id} className={clsx("flex gap-3", m.from === "staff" && "flex-row-reverse")}>
             <Avatar name={m.author} size={30} />
             <div className={clsx("max-w-[80%]", m.from === "staff" && "text-right")}>
-              <div className={clsx("inline-block rounded-[16px] px-4 py-2.5 text-left text-[14px] leading-relaxed", m.from === "staff" ? "rounded-tr-[6px] bg-ink text-white" : "rounded-tl-[6px] bg-sunken")}>{m.body}</div>
+              <div className={clsx("inline-block rounded-[16px] px-4 py-2.5 text-left text-[14px] leading-relaxed", m.from === "staff" ? "rounded-tr-[6px] bg-primary text-white" : "rounded-tl-[6px] bg-sunken")}>{m.body}</div>
               <p className="mt-1 text-[12px] text-muted">
                 {m.from === "staff" ? (m.author === currentStaff.name ? "You" : m.author) : m.author}, {m.when}
               </p>
@@ -250,7 +250,7 @@ function Messages({ record, messages, onSend }: { record: CaseRecord; messages: 
         ))}
       </ol>
       <form
-        className="mt-6 rounded-[14px] ring-1 ring-line focus-within:ring-ink"
+        className="mt-6 rounded-[14px] ring-1 ring-line focus-within:ring-primary"
         onSubmit={(e) => {
           e.preventDefault();
           if (!draft.trim()) return;
@@ -321,7 +321,7 @@ function Notes({ notes, onAdd }: { notes: CaseRecord["notes"]; onAdd: (body: str
         <label className="sr-only" htmlFor="note-input">
           Add a note
         </label>
-        <input id="note-input" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Add a note for the team" className="h-10 flex-1 rounded-full bg-frame px-4 text-[14px] ring-1 ring-line placeholder:text-faint focus:bg-surface focus:ring-ink focus:outline-none" />
+        <input id="note-input" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Add a note for the team" className="h-10 flex-1 rounded-full bg-frame px-4 text-[14px] ring-1 ring-line placeholder:text-faint focus:bg-surface focus:ring-primary focus:outline-none" />
         <Button type="submit" variant="secondary" disabled={!draft.trim()}>
           Add note
         </Button>

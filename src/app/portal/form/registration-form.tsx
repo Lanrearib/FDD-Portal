@@ -48,7 +48,7 @@ function Locked({ persona }: { persona: Persona }) {
                 <span
                   className={clsx(
                     "flex size-6 shrink-0 items-center justify-center rounded-full",
-                    c.state === "done" ? "bg-ok-soft text-ok" : c.state === "action" ? "bg-peach-soft text-[#a4472a]" : "bg-sunken text-muted",
+                    c.state === "done" ? "bg-ok-soft text-ok" : c.state === "action" ? "bg-peach-soft text-primary-strong" : "bg-sunken text-muted",
                   )}
                 >
                   {c.state === "done" ? <Check className="size-3.5" strokeWidth={2.75} aria-hidden /> : <Clock className="size-3.5" aria-hidden />}

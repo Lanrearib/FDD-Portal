@@ -130,7 +130,7 @@ export function CounsellingForm() {
           <legend className="text-[14px] font-medium">Does your spouse know you’re asking for counselling?</legend>
           <div className="mt-2.5 flex flex-wrap gap-2">
             {["Yes, we’re asking together", "Not yet", "I’d rather not say"].map((o) => (
-              <label key={o} className={clsx("flex h-10 cursor-pointer items-center rounded-full px-4 text-[14px] ring-1 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink", f.spouseAware === o ? "bg-ink text-white ring-ink" : "bg-surface ring-line-strong hover:ring-ink/40")}>
+              <label key={o} className={clsx("flex h-10 cursor-pointer items-center rounded-full px-4 text-[14px] ring-1 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary", f.spouseAware === o ? "bg-primary text-white ring-primary" : "bg-surface ring-line-strong hover:ring-ink/40")}>
                 <input type="radio" name="aware" className="sr-only" checked={f.spouseAware === o} onChange={() => set("spouseAware", o)} />
                 {o}
               </label>

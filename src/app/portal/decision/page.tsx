@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Counsellor’s decision" };
 const PREVIEWS: DecisionOutcome[] = ["awaiting", "approved", "further", "not_approved"];
 
 function Outcome({ icon, tone, status, title, children }: { icon: ReactNode; tone: Tone; status: string; title: string; children: ReactNode }) {
-  const bg = { ok: "bg-ok-soft text-ok", wait: "bg-wait-soft text-wait", bad: "bg-bad-soft text-bad", neutral: "bg-sunken text-muted", info: "bg-info-soft text-info", action: "bg-peach-soft text-[#a4472a]" }[tone];
+  const bg = { ok: "bg-ok-soft text-ok", wait: "bg-wait-soft text-wait", bad: "bg-bad-soft text-bad", neutral: "bg-sunken text-muted", info: "bg-info-soft text-info", action: "bg-peach-soft text-primary-strong" }[tone];
   return (
     <Card className="mt-7 p-6">
       <div className="flex gap-4">

@@ -83,7 +83,7 @@ export function AuditView() {
     URL.revokeObjectURL(url);
   };
 
-  const selectCls = "h-10 rounded-full bg-frame px-3.5 text-[14px] ring-1 ring-line focus:ring-ink focus:outline-none";
+  const selectCls = "h-10 rounded-full bg-frame px-3.5 text-[14px] ring-1 ring-line focus:ring-primary focus:outline-none";
 
   return (
     <div className="mx-auto max-w-[1100px]">
@@ -106,7 +106,7 @@ export function AuditView() {
           <label className="relative min-w-[220px] flex-1">
             <span className="sr-only">Search the audit log</span>
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" aria-hidden />
-            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Person, action or reference…" className="h-10 w-full rounded-full bg-frame pr-4 pl-10 text-[14px] ring-1 ring-line placeholder:text-faint focus:bg-surface focus:ring-ink focus:outline-none" />
+            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Person, action or reference…" className="h-10 w-full rounded-full bg-frame pr-4 pl-10 text-[14px] ring-1 ring-line placeholder:text-faint focus:bg-surface focus:ring-primary focus:outline-none" />
           </label>
           <select aria-label="Who" value={actor} onChange={(e) => setActor(e.target.value as typeof actor)} className={selectCls}>
             <option value="all">Everyone</option>

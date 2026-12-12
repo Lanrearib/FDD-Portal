@@ -41,8 +41,8 @@ function Segmented<T extends string>({
             <label
               key={o.value}
               className={clsx(
-                "flex h-11 cursor-pointer items-center gap-2 rounded-full px-5 text-[14.5px] font-medium ring-1 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink",
-                on ? "bg-ink text-white ring-ink" : error ? "bg-surface ring-bad" : "bg-surface ring-line-strong hover:ring-ink/40",
+                "flex h-11 cursor-pointer items-center gap-2 rounded-full px-5 text-[14.5px] font-medium ring-1 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary",
+                on ? "bg-primary text-white ring-primary" : error ? "bg-surface ring-bad" : "bg-surface ring-line-strong hover:ring-ink/40",
               )}
             >
               <input type="radio" name={name} className="sr-only" checked={on} onChange={() => onChange(o.value)} />

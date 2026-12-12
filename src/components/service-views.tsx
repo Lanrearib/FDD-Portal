@@ -46,7 +46,7 @@ export function ServiceDetail({ s, staff = false }: { s: Service; staff?: boolea
         <ul className="mt-3 space-y-2 text-[14.5px] leading-relaxed">
           {s.known.map((k) => (
             <li key={k} className="flex gap-3">
-              <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-ink" aria-hidden />
+              <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden />
               {k}
             </li>
           ))}

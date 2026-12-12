@@ -74,7 +74,7 @@ export function Reports({ scope }: { scope: ReportScope }) {
   const totalActive = data.statuses.reduce((n, s) => n + s.value, 0);
   const regTotal = data.regs.reduce((n, r) => n + r.value, 0);
 
-  const selectCls = "h-10 rounded-full bg-surface px-3.5 text-[14px] ring-1 ring-line-strong focus:ring-ink focus:outline-none";
+  const selectCls = "h-10 rounded-full bg-surface px-3.5 text-[14px] ring-1 ring-line-strong focus:ring-primary focus:outline-none";
 
   return (
     <div className="mx-auto max-w-[1100px]">

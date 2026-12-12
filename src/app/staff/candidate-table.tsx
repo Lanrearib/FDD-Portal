@@ -21,10 +21,10 @@ const filters: { key: Filter; label: string }[] = [
 ];
 
 const waitingStyle: Record<CandidateRow["waitingOn"], string> = {
-  You: "bg-ink text-white",
+  You: "bg-primary text-white",
   Candidate: "bg-sunken text-ink-2",
   Pastor: "bg-wait-soft text-wait",
-  Sister: "bg-lilac-soft text-[#5b4aa6]",
+  Sister: "bg-lilac-soft text-primary-strong",
 };
 
 export function CandidateTable({ rows, full = false }: { rows: CandidateRow[]; full?: boolean }) {
@@ -72,7 +72,7 @@ export function CandidateTable({ rows, full = false }: { rows: CandidateRow[]; f
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Name, reference or Pastor…"
-            className="h-10 w-full rounded-full bg-frame pr-4 pl-10 text-[14px] ring-1 ring-line placeholder:text-faint focus:bg-surface focus:ring-ink focus:outline-none"
+            className="h-10 w-full rounded-full bg-frame pr-4 pl-10 text-[14px] ring-1 ring-line placeholder:text-faint focus:bg-surface focus:ring-primary focus:outline-none"
           />
         </label>
       </div>
@@ -93,7 +93,7 @@ export function CandidateTable({ rows, full = false }: { rows: CandidateRow[]; f
               onClick={() => setFilter(f.key)}
               className={clsx(
                 "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium transition-colors",
-                active ? "bg-ink text-white" : "text-ink-2 ring-1 ring-line hover:bg-sunken",
+                active ? "bg-primary text-white" : "text-ink-2 ring-1 ring-line hover:bg-sunken",
               )}
             >
               {f.label}
@@ -109,7 +109,7 @@ export function CandidateTable({ rows, full = false }: { rows: CandidateRow[]; f
         <div className="mt-3 flex flex-wrap items-center gap-3 px-5 sm:px-6">
           <label className="flex items-center gap-2 text-[13px] text-muted">
             Journey
-            <select value={journey} onChange={(e) => setJourney(e.target.value as typeof journey)} className="h-8 rounded-full bg-frame px-3 text-[13px] text-ink ring-1 ring-line focus:ring-ink focus:outline-none">
+            <select value={journey} onChange={(e) => setJourney(e.target.value as typeof journey)} className="h-8 rounded-full bg-frame px-3 text-[13px] text-ink ring-1 ring-line focus:ring-primary focus:outline-none">
               <option value="all">All</option>
               <option>Brother</option>
               <option>Sister</option>
@@ -117,7 +117,7 @@ export function CandidateTable({ rows, full = false }: { rows: CandidateRow[]; f
           </label>
           <label className="flex items-center gap-2 text-[13px] text-muted">
             Sort by
-            <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="h-8 rounded-full bg-frame px-3 text-[13px] text-ink ring-1 ring-line focus:ring-ink focus:outline-none">
+            <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="h-8 rounded-full bg-frame px-3 text-[13px] text-ink ring-1 ring-line focus:ring-primary focus:outline-none">
               <option value="activity">Last activity</option>
               <option value="stage">Furthest along</option>
               <option value="name">Name</option>

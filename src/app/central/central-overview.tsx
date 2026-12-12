@@ -92,7 +92,7 @@ export function CentralOverview() {
                   <span className="text-muted tabular-nums">{c.caseload}</span>
                 </div>
                 <div className="mt-1 h-1.5 rounded-full bg-line/70" aria-hidden>
-                  <div className="h-1.5 rounded-full bg-ink" style={{ width: `${(c.caseload / 30) * 100}%` }} />
+                  <div className="h-1.5 rounded-full bg-primary" style={{ width: `${(c.caseload / 30) * 100}%` }} />
                 </div>
               </li>
             ))}

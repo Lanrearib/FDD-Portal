@@ -31,7 +31,7 @@ export function Thread({ persona }: { persona: Persona }) {
         {messages.map((m, i) => (
           <li key={m.id}>
             {i === firstUnread && persona.unread > 0 && (
-              <p className="mb-5 flex items-center gap-3 text-[12px] font-medium text-[#a4472a]">
+              <p className="mb-5 flex items-center gap-3 text-[12px] font-medium text-primary-strong">
                 <span className="h-px flex-1 bg-peach/50" />
                 New
                 <span className="h-px flex-1 bg-peach/50" />
@@ -51,7 +51,7 @@ export function Thread({ persona }: { persona: Persona }) {
                   <div
                     className={clsx(
                       "inline-block rounded-[18px] px-4 py-2.5 text-left text-[14.5px] leading-relaxed",
-                      m.from === "candidate" ? "rounded-tr-[6px] bg-ink text-white" : "rounded-tl-[6px] bg-sunken",
+                      m.from === "candidate" ? "rounded-tr-[6px] bg-primary text-white" : "rounded-tl-[6px] bg-sunken",
                     )}
                   >
                     {m.body}
@@ -79,7 +79,7 @@ export function Thread({ persona }: { persona: Persona }) {
         <label htmlFor={id} className="sr-only">
           Write to {persona.counsellor.name}
         </label>
-        <div className="flex items-end gap-2 rounded-[18px] bg-surface p-2 ring-1 ring-line-strong focus-within:ring-2 focus-within:ring-ink">
+        <div className="flex items-end gap-2 rounded-[18px] bg-surface p-2 ring-1 ring-line-strong focus-within:ring-2 focus-within:ring-primary">
           <textarea
             id={id}
             rows={2}

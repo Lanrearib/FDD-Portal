@@ -56,11 +56,11 @@ function Milestones({ items }: { items: Milestone[] }) {
     <ol className="relative">
       {items.map((m, i) => (
         <li key={m.label} className="relative flex gap-3.5 pb-5 last:pb-0">
-          {i < items.length - 1 && <span aria-hidden className={clsx("absolute top-7 bottom-0 left-[11.5px] w-px", m.state === "done" ? "bg-ink" : "border-l border-dashed border-line-strong")} />}
+          {i < items.length - 1 && <span aria-hidden className={clsx("absolute top-7 bottom-0 left-[11.5px] w-px", m.state === "done" ? "bg-primary" : "border-l border-dashed border-line-strong")} />}
           <span
             className={clsx(
               "relative z-10 flex size-6 shrink-0 items-center justify-center rounded-full",
-              m.state === "done" && "bg-ink text-white",
+              m.state === "done" && "bg-primary text-white",
               m.state === "current" && "pulse-ring bg-peach",
               m.state === "upcoming" && "border border-dashed border-line-strong bg-frame",
               m.state === "stopped" && "bg-sunken text-faint",

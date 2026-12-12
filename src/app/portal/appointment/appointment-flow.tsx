@@ -70,7 +70,7 @@ function Booked({ a, onReschedule, rescheduled }: { a: AppointmentView; onResche
         <StatusPill tone={done ? "ok" : "info"}>{done ? "Completed" : rescheduled ? "Rescheduled" : "Scheduled"}</StatusPill>
       </div>
       <div className="mt-5 flex items-start gap-4">
-        <div className={clsx("flex w-[64px] shrink-0 flex-col items-center rounded-[14px] py-2.5", done ? "bg-sunken" : "bg-ink text-white")}>
+        <div className={clsx("flex w-[64px] shrink-0 flex-col items-center rounded-[14px] py-2.5", done ? "bg-sunken" : "bg-primary text-white")}>
           <span className="text-[12px] opacity-70">{a.month}</span>
           <span className="text-[28px] leading-none font-semibold tabular-nums">{a.day}</span>
           <span className="mt-0.5 text-[12px] opacity-70">{a.weekday}</span>
@@ -250,7 +250,7 @@ export function AppointmentFlow({ persona }: { persona: Persona }) {
                   onClick={() => setMode(m)}
                   className={clsx(
                     "h-8 rounded-full px-3 text-[13px] font-medium transition-colors",
-                    mode === m ? "bg-ink text-white" : "text-ink-2 ring-1 ring-line hover:bg-sunken",
+                    mode === m ? "bg-primary text-white" : "text-ink-2 ring-1 ring-line hover:bg-sunken",
                   )}
                 >
                   {m === "all" ? "Any" : modeMeta[m].label}
@@ -276,7 +276,7 @@ export function AppointmentFlow({ persona }: { persona: Persona }) {
                           onClick={() => setPicked(s.id)}
                           className={clsx(
                             "flex h-11 items-center gap-2 rounded-full px-4 text-[14px] font-medium ring-1 transition-colors",
-                            on ? "bg-ink text-white ring-ink" : "bg-surface ring-line-strong hover:ring-ink/40",
+                            on ? "bg-primary text-white ring-primary" : "bg-surface ring-line-strong hover:ring-ink/40",
                           )}
                         >
                           <span className="tabular-nums">{s.time}</span>
@@ -359,7 +359,7 @@ export function AppointmentFlow({ persona }: { persona: Persona }) {
                     setError(null);
                     setPrefs((x) => x.map((y, j) => (j === i ? { ...y, date: e.target.value } : y)));
                   }}
-                  className="h-12 w-full rounded-field bg-surface px-4 text-[15px] ring-1 ring-line-strong focus:ring-2 focus:ring-ink focus:outline-none aria-invalid:ring-2 aria-invalid:ring-bad"
+                  className="h-12 w-full rounded-field bg-surface px-4 text-[15px] ring-1 ring-line-strong focus:ring-2 focus:ring-primary focus:outline-none aria-invalid:ring-2 aria-invalid:ring-bad"
                 />
               </Field>
               <Field label="Time of day">

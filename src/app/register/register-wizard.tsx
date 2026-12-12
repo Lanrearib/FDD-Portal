@@ -138,7 +138,7 @@ export function PastorPicker({
 
   if (selected) {
     return (
-      <div className="flex items-center gap-4 rounded-card bg-surface p-4 ring-2 ring-ink">
+      <div className="flex items-center gap-4 rounded-card bg-surface p-4 ring-2 ring-primary">
         <Avatar name={selected.name} size={44} />
         <div className="min-w-0 flex-1">
           <p className="text-[15px] font-semibold">{selected.name}</p>
@@ -171,7 +171,7 @@ export function PastorPicker({
           placeholder="For example, Adeyemi or Ikeja Central…"
           aria-invalid={!!error || undefined}
           aria-describedby={error ? "pastor-error" : undefined}
-          className="h-12 w-full rounded-field bg-surface pr-4 pl-11 text-[15px] ring-1 ring-line-strong placeholder:text-faint focus:ring-2 focus:ring-ink focus:outline-none aria-invalid:ring-2 aria-invalid:ring-bad"
+          className="h-12 w-full rounded-field bg-surface pr-4 pl-11 text-[15px] ring-1 ring-line-strong placeholder:text-faint focus:ring-2 focus:ring-primary focus:outline-none aria-invalid:ring-2 aria-invalid:ring-bad"
         />
       </div>
       <p className="mt-3 text-[12.5px] text-muted" aria-live="polite">
@@ -366,7 +366,7 @@ export function RegisterWizard() {
         </p>
         <div className="mt-2 flex gap-1" aria-hidden>
           {steps.map((s, i) => (
-            <span key={s} className={clsx("h-1.5 flex-1 rounded-full transition-colors", i <= step ? "bg-ink" : "bg-line")} />
+            <span key={s} className={clsx("h-1.5 flex-1 rounded-full transition-colors", i <= step ? "bg-primary" : "bg-line")} />
           ))}
         </div>
       </div>
@@ -602,7 +602,7 @@ export function RegisterWizard() {
         {step === 5 && (
           <div className="space-y-4">
             {referrer && (
-              <div className="rounded-card bg-ink p-5 text-white">
+              <div className="rounded-card bg-primary p-5 text-white">
                 <p className="text-[13px] text-white/70">Your referral link will be sent to</p>
                 <div className="mt-3 flex items-center gap-3">
                   <Avatar name={referrer.name} size={44} className="ring-white/30" />

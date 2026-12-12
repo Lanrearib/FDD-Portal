@@ -133,7 +133,7 @@ function SidebarContent({
                   />
                   <span className="flex-1">{item.label}</span>
                   {badge ? (
-                    <span className="flex size-6 items-center justify-center rounded-full bg-ink text-[11.5px] font-semibold text-white">
+                    <span className="flex size-6 items-center justify-center rounded-full bg-primary text-[11.5px] font-semibold text-white">
                       {badge}
                       <span className="sr-only"> unread</span>
                     </span>
@@ -146,7 +146,7 @@ function SidebarContent({
       </nav>
 
       <div className="mt-auto pt-8">
-        <div className="rounded-[20px] bg-[#aeb3bc] p-3 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35)]">
+        <div className="rounded-[20px] bg-primary-strong p-3 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35)]">
           <div className="flex items-center gap-3 px-1 pt-1">
             <Avatar name={user.name} size={38} className="ring-white/70" />
             <div className="min-w-0">

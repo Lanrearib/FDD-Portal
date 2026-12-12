@@ -82,9 +82,9 @@ export function PastorsView() {
           <label className="relative min-w-[220px] flex-1">
             <span className="sr-only">Search Pastors</span>
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" aria-hidden />
-            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name, church or email…" className="h-10 w-full rounded-full bg-frame pr-4 pl-10 text-[14px] ring-1 ring-line placeholder:text-faint focus:bg-surface focus:ring-ink focus:outline-none" />
+            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name, church or email…" className="h-10 w-full rounded-full bg-frame pr-4 pl-10 text-[14px] ring-1 ring-line placeholder:text-faint focus:bg-surface focus:ring-primary focus:outline-none" />
           </label>
-          <select aria-label="Area" value={area} onChange={(e) => setArea(e.target.value)} className="h-10 rounded-full bg-frame px-3.5 text-[14px] ring-1 ring-line focus:ring-ink focus:outline-none">
+          <select aria-label="Area" value={area} onChange={(e) => setArea(e.target.value)} className="h-10 rounded-full bg-frame px-3.5 text-[14px] ring-1 ring-line focus:ring-primary focus:outline-none">
             <option value="all">All Areas</option>
             {areas.map((a) => (
               <option key={a.id} value={a.id}>
@@ -92,7 +92,7 @@ export function PastorsView() {
               </option>
             ))}
           </select>
-          <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value as typeof status)} className="h-10 rounded-full bg-frame px-3.5 text-[14px] ring-1 ring-line focus:ring-ink focus:outline-none">
+          <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value as typeof status)} className="h-10 rounded-full bg-frame px-3.5 text-[14px] ring-1 ring-line focus:ring-primary focus:outline-none">
             <option value="all">Active and inactive</option>
             <option value="active">Active only</option>
             <option value="inactive">Inactive only</option>

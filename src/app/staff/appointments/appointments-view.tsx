@@ -142,7 +142,7 @@ export function AppointmentsView() {
                 type="button"
                 aria-pressed={kind === k}
                 onClick={() => setKind(k)}
-                className={clsx("h-9 rounded-full px-3.5 text-[13.5px] transition-colors", kind === k ? "bg-ink text-white" : "bg-surface text-ink-2 ring-1 ring-line-strong hover:bg-sunken")}
+                className={clsx("h-9 rounded-full px-3.5 text-[13.5px] transition-colors", kind === k ? "bg-primary text-white" : "bg-surface text-ink-2 ring-1 ring-line-strong hover:bg-sunken")}
               >
                 {k === "all" ? "All types" : k}
                 <span className={clsx("ml-1.5 text-[12px] tabular-nums", kind === k ? "text-white/70" : "text-faint")}>

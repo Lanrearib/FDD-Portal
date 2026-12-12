@@ -29,7 +29,7 @@ export default async function HistoryPage() {
             {p.updates.map((u, i) => (
               <li key={u.title + u.when} className="relative flex gap-4 pb-6 last:pb-0">
                 {i < p.updates.length - 1 && <span aria-hidden className="absolute top-3 bottom-0 left-[5px] w-px bg-line" />}
-                <span aria-hidden className="relative mt-1.5 size-[11px] shrink-0 rounded-full bg-ink ring-4 ring-surface" />
+                <span aria-hidden className="relative mt-1.5 size-[11px] shrink-0 rounded-full bg-primary ring-4 ring-surface" />
                 <div className="min-w-0">
                   <p className="text-[14.5px] font-medium">{u.title}</p>
                   <p className="mt-0.5 text-[13.5px] text-ink-2">{u.body}</p>

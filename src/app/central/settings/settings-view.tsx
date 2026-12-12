@@ -200,7 +200,7 @@ export function SettingsView() {
 
       {dirty && (
         <div className="animate-rise fixed inset-x-0 bottom-4 z-40 flex justify-center px-4">
-          <div className="flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-5 text-[14px] text-white shadow-pop">
+          <div className="flex items-center gap-3 rounded-full bg-primary py-2 pr-2 pl-5 text-[14px] text-white shadow-pop">
             You have unsaved changes
             <Button size="sm" variant="ghost" className="text-white/80 hover:bg-white/10 hover:text-white" onClick={() => setS(saved)}>
               Discard

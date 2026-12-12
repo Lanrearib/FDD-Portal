@@ -132,7 +132,7 @@ function AppointmentCard({ appointment }: { appointment: AppointmentView | null 
           <StatusPill tone={statusPill.tone}>{statusPill.label}</StatusPill>
         </div>
         <div className="mt-5 flex items-start gap-4">
-          <span className="flex size-[58px] shrink-0 items-center justify-center rounded-[14px] bg-peach-soft text-[#a4472a]">
+          <span className="flex size-[58px] shrink-0 items-center justify-center rounded-[14px] bg-peach-soft text-primary-strong">
             <CalendarDays className="size-5" aria-hidden />
           </span>
           <p className="text-[14px] leading-relaxed text-ink-2">Choose a time with {appointment.with}, or send the times that suit you.</p>
@@ -155,7 +155,7 @@ function AppointmentCard({ appointment }: { appointment: AppointmentView | null 
         <div
           className={clsx(
             "flex w-[58px] shrink-0 flex-col items-center rounded-[14px] py-2",
-            appointment.status === "completed" ? "bg-sunken text-ink" : "bg-ink text-white",
+            appointment.status === "completed" ? "bg-sunken text-ink" : "bg-primary text-white",
           )}
         >
           <span className="text-[11.5px] opacity-70">{appointment.month}</span>
@@ -200,7 +200,7 @@ function ChecksCard({ checks, overall }: { checks: CheckRow[]; overall: { label:
             <span
               className={clsx(
                 "flex size-6 shrink-0 items-center justify-center rounded-full",
-                row.state === "done" ? "bg-ok-soft text-ok" : row.state === "action" ? "bg-peach-soft text-[#a4472a]" : "bg-wait-soft text-wait",
+                row.state === "done" ? "bg-ok-soft text-ok" : row.state === "action" ? "bg-peach-soft text-primary-strong" : "bg-wait-soft text-wait",
               )}
             >
               {row.state === "done" ? (

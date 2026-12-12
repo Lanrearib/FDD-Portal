@@ -2,10 +2,10 @@ import clsx from "clsx";
 import type { StageState } from "./journey-path";
 
 const fill: Record<StageState, string> = {
-  done: "bg-ink",
+  done: "bg-primary",
   returned: "bg-bad",
   action: "bg-peach",
-  waiting: "bg-wait/60",
+  waiting: "bg-faint",
   locked: "bg-line",
 };
 

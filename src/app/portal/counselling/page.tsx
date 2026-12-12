@@ -43,7 +43,7 @@ export default async function CounsellingPage() {
           <div className="mt-7 flex items-center gap-3">
             <div className="flex flex-1 gap-1" aria-hidden>
               {sessions.map((s) => (
-                <span key={s.title} className={clsx("h-1.5 flex-1 rounded-full", s.status === "completed" ? "bg-ink" : s.status === "scheduled" ? "bg-info/50" : "bg-line")} />
+                <span key={s.title} className={clsx("h-1.5 flex-1 rounded-full", s.status === "completed" ? "bg-primary" : s.status === "scheduled" ? "bg-info/50" : "bg-line")} />
               ))}
             </div>
             <p className="text-[13px] text-muted tabular-nums">
@@ -76,7 +76,7 @@ export default async function CounsellingPage() {
                     <span
                       className={clsx(
                         "flex size-9 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold",
-                        s.status === "completed" ? "bg-ink text-white" : s.status === "scheduled" ? "bg-info-soft text-info" : "bg-sunken text-muted",
+                        s.status === "completed" ? "bg-primary text-white" : s.status === "scheduled" ? "bg-info-soft text-info" : "bg-sunken text-muted",
                       )}
                     >
                       {s.status === "completed" ? <Check className="size-4" strokeWidth={2.75} aria-hidden /> : i + 1}

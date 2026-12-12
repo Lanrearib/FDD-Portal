@@ -7,45 +7,51 @@
 */
 
 @theme {
-  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
 
-  --color-canvas-top: #cdd1d6;
-  --color-canvas-mid: #e8d6cc;
-  --color-canvas-low: #f3a487;
+  /* Palette test (branch palette-test): blue primary, navy secondary, cool greys, Poppins. */
+  --color-primary: #5a81fa;
+  --color-primary-strong: #2c3d8f;
+  --color-primary-soft: #e3eaff;
 
-  --color-frame: #f6f5f4;
+  --color-canvas-top: #dfe6f7;
+  --color-canvas-mid: #eef2fb;
+  --color-canvas-low: #c9d7fd;
+
+  --color-frame: #f5f7fb;
   --color-surface: #ffffff;
-  --color-sunken: #efedeb;
+  --color-sunken: #eef1f8;
 
-  --color-ink: #16181d;
-  --color-ink-2: #474b54;
-  --color-muted: #767a83;
-  --color-faint: #a3a6ac;
-  --color-line: #e8e5e2;
-  --color-line-strong: #d8d4d0;
+  --color-ink: #1f2233;
+  --color-ink-2: #4a4f62;
+  --color-muted: #6e7387;
+  --color-faint: #a2a8c2;
+  --color-line: #e7eaf3;
+  --color-line-strong: #d3d8e8;
 
-  --color-peach: #ee9677;
-  --color-peach-soft: #fcebe3;
-  --color-lilac: #ab9ce3;
-  --color-lilac-soft: #efebfb;
+  /* The old peach accent becomes the primary blue; lilac becomes the navy secondary. */
+  --color-peach: #2c3d8f;
+  --color-peach-soft: #e3eaff;
+  --color-lilac: #2c3d8f;
+  --color-lilac-soft: #e6e9f7;
 
-  --color-ok: #2a7f5a;
-  --color-ok-soft: #e3f3ea;
+  --color-ok: #23845c;
+  --color-ok-soft: #e2f4ea;
   --color-wait: #9a640c;
   --color-wait-soft: #fbf0da;
-  --color-bad: #b93e2c;
-  --color-bad-soft: #fbe6e1;
-  --color-info: #3a5fbf;
-  --color-info-soft: #e7ecfb;
+  --color-bad: #c2412f;
+  --color-bad-soft: #fde7e3;
+  --color-info: #3f63d8;
+  --color-info-soft: #e7edfe;
 
   --radius-frame: 28px;
   --radius-panel: 22px;
-  --radius-card: 16px;
+  --radius-card: 18px;
   --radius-field: 12px;
 
-  --shadow-frame: 0 30px 80px -30px rgb(80 50 40 / 0.35), 0 2px 6px rgb(80 50 40 / 0.06);
-  --shadow-card: 0 1px 2px rgb(22 24 29 / 0.04), 0 6px 18px -8px rgb(22 24 29 / 0.08);
-  --shadow-pop: 0 18px 50px -12px rgb(22 24 29 / 0.25);
+  --shadow-frame: 0 30px 80px -30px rgb(44 61 143 / 0.22), 0 2px 6px rgb(44 61 143 / 0.05);
+  --shadow-card: 0 1px 2px rgb(31 34 51 / 0.03), 0 8px 24px -10px rgb(44 61 143 / 0.12);
+  --shadow-pop: 0 18px 50px -12px rgb(44 61 143 / 0.28);
 }
 
 :root {
@@ -74,7 +80,7 @@ body {
   color: var(--color-ink);
   background-color: var(--color-frame);
   min-height: 100dvh;
-  font-feature-settings: "ss01", "cv11";
+  
 }
 
 /* Type scale: 13 / 15 / 17 / 20 / 26 / 34 / 52 — a modular ~1.25 step. */
@@ -97,7 +103,7 @@ body {
   font-size: 1.25rem;
   line-height: 1.25;
   letter-spacing: -0.018em;
-  font-weight: 650;
+  font-weight: 600;
 }
 .t-h3 {
   font-size: 1.0625rem;
@@ -107,7 +113,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-ink);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
   border-radius: 6px;
 }

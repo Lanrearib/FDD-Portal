@@ -109,7 +109,7 @@ export function ColumnChart({ data, unit }: { data: { label: string; value: numb
                 aria-label={`${d.label}: ${d.value} ${unit}${d.note ? `, ${d.note}` : ""}`}
               >
                 <span
-                  className={clsx("w-[min(24px,60%)] rounded-t-[4px] transition-opacity", hover !== null && hover !== i ? "bg-ink/35" : "bg-ink", "group-focus-visible:ring-2 group-focus-visible:ring-peach")}
+                  className={clsx("w-[min(24px,60%)] rounded-t-[4px] transition-opacity", hover !== null && hover !== i ? "bg-ink/35" : "bg-primary", "group-focus-visible:ring-2 group-focus-visible:ring-peach")}
                   style={{ height: Math.max(2, (d.value / nice) * H) }}
                 />
                 {last && hover === null && (
@@ -118,7 +118,7 @@ export function ColumnChart({ data, unit }: { data: { label: string; value: numb
                   </span>
                 )}
                 {hover === i && (
-                  <span role="tooltip" className="pointer-events-none absolute z-10 rounded-[10px] bg-ink px-2.5 py-1.5 text-left text-[12px] whitespace-nowrap text-white shadow-pop" style={{ bottom: (d.value / nice) * H + 8 }}>
+                  <span role="tooltip" className="pointer-events-none absolute z-10 rounded-[10px] bg-primary px-2.5 py-1.5 text-left text-[12px] whitespace-nowrap text-white shadow-pop" style={{ bottom: (d.value / nice) * H + 8 }}>
                     <span className="block font-semibold">{d.value} {unit}</span>
                     <span className="block text-white/70">
                       {d.label}
@@ -170,10 +170,10 @@ export function BarList({
               <span className={clsx("shrink-0 font-medium tabular-nums", hi && "text-bad")}>{format(d.value)}</span>
             </div>
             <div className="mt-1.5 h-2.5 rounded-full bg-sunken" aria-hidden>
-              <div className={clsx("h-2.5 rounded-full transition-opacity", hi ? "bg-bad" : "bg-ink", hover !== null && hover !== i && "opacity-35")} style={{ width: `${Math.max(1.5, (d.value / max) * 100)}%` }} />
+              <div className={clsx("h-2.5 rounded-full transition-opacity", hi ? "bg-bad" : "bg-primary", hover !== null && hover !== i && "opacity-35")} style={{ width: `${Math.max(1.5, (d.value / max) * 100)}%` }} />
             </div>
             {hover === i && total ? (
-              <span role="tooltip" className="pointer-events-none absolute -top-8 right-0 z-10 rounded-[10px] bg-ink px-2.5 py-1 text-[12px] whitespace-nowrap text-white shadow-pop">
+              <span role="tooltip" className="pointer-events-none absolute -top-8 right-0 z-10 rounded-[10px] bg-primary px-2.5 py-1 text-[12px] whitespace-nowrap text-white shadow-pop">
                 {Math.round((d.value / total) * 100)}% of {total}
               </span>
             ) : null}
@@ -205,7 +205,7 @@ export function StatusBar({ data }: { data: { label: string; value: number; tone
           />
         ))}
         {hover !== null && (
-          <span role="tooltip" className="pointer-events-none absolute -top-9 left-1/2 z-10 -translate-x-1/2 rounded-[10px] bg-ink px-2.5 py-1 text-[12px] whitespace-nowrap text-white shadow-pop">
+          <span role="tooltip" className="pointer-events-none absolute -top-9 left-1/2 z-10 -translate-x-1/2 rounded-[10px] bg-primary px-2.5 py-1 text-[12px] whitespace-nowrap text-white shadow-pop">
             {data[hover].label}: {data[hover].value} ({Math.round((data[hover].value / total) * 100)}%)
           </span>
         )}

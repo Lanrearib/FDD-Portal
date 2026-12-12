@@ -4,10 +4,10 @@ import clsx from "clsx";
 export function RingsMark({ size = 32, className }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden className={className}>
-      <circle cx="12" cy="16" r="8.5" stroke="#16181d" strokeWidth="3.2" />
-      <circle cx="20" cy="16" r="8.5" stroke="#ee9677" strokeWidth="3.2" />
+      <circle cx="12" cy="16" r="8.5" stroke="#2c3d8f" strokeWidth="3.2" />
+      <circle cx="20" cy="16" r="8.5" stroke="#5a81fa" strokeWidth="3.2" />
       {/* Re-draw the left ring's upper arc on top so the rings interlace */}
-      <path d="M15.9 8.45 A8.5 8.5 0 0 1 20.4 16" stroke="#16181d" strokeWidth="3.2" strokeLinecap="butt" />
+      <path d="M15.9 8.45 A8.5 8.5 0 0 1 20.4 16" stroke="#2c3d8f" strokeWidth="3.2" strokeLinecap="butt" />
     </svg>
   );
 }

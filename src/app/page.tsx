@@ -156,7 +156,7 @@ export default function Landing() {
 
           <div className="grid gap-5">
             <Card className="flex flex-col p-6 sm:p-7">
-              <span className="flex size-10 items-center justify-center rounded-full bg-lilac-soft text-[#5b4aa6]">
+              <span className="flex size-10 items-center justify-center rounded-full bg-lilac-soft text-primary-strong">
                 <HeartHandshake className="size-5" aria-hidden />
               </span>
               <h3 className="t-h2 mt-4">Counselling for married couples</h3>
@@ -172,7 +172,7 @@ export default function Landing() {
               </Link>
             </Card>
             <Card className="flex flex-col p-6 sm:p-7">
-              <span className="flex size-10 items-center justify-center rounded-full bg-peach-soft text-[#a4472a]">
+              <span className="flex size-10 items-center justify-center rounded-full bg-peach-soft text-primary-strong">
                 <Sprout className="size-5" aria-hidden />
               </span>
               <h3 className="t-h2 mt-4">Bereavement support</h3>
@@ -193,7 +193,7 @@ export default function Landing() {
 
       {/* Scripture */}
       <section aria-label="Scripture" className="mx-auto mt-24 max-w-[1200px] px-4 sm:px-6">
-        <figure className="relative overflow-hidden rounded-panel bg-ink px-6 py-14 text-white sm:px-14 sm:py-20">
+        <figure className="relative overflow-hidden rounded-panel bg-primary px-6 py-14 text-white sm:px-14 sm:py-20">
           <RingsMark size={340} className="absolute -top-16 -right-16 opacity-25" />
           <blockquote className="relative max-w-[30ch] text-[clamp(1.6rem,3.4vw,2.6rem)] leading-[1.15] font-semibold tracking-[-0.025em]">
             “Except the Lord build the house, they labour in vain that build it.”

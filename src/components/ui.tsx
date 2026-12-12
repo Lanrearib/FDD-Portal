@@ -14,7 +14,7 @@ const buttonBase =
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary:
-    "bg-ink text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_6px_16px_-6px_rgb(22_24_29/0.6)] hover:bg-[#2a2d34]",
+    "bg-primary text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_6px_16px_-6px_rgb(22_24_29/0.6)] hover:bg-primary-strong",
   secondary:
     "bg-surface text-ink ring-1 ring-line-strong hover:bg-sunken",
   ghost: "text-ink-2 hover:bg-sunken hover:text-ink",
@@ -69,7 +69,7 @@ const toneClasses: Record<Tone, string> = {
   wait: "bg-wait-soft text-wait",
   bad: "bg-bad-soft text-bad",
   info: "bg-info-soft text-info",
-  action: "bg-peach-soft text-[#a4472a]",
+  action: "bg-peach-soft text-primary-strong",
   neutral: "bg-sunken text-ink-2",
 };
 
