@@ -215,7 +215,7 @@ function Calendar({ selected, onSelect }: { selected: string | null; onSelect: (
         <li className="flex items-center gap-2">
           <span className="size-3.5 rounded-[4px] bg-sunken" aria-hidden /> Church event
         </li>
-        <li className="text-muted">Sunday weddings are to be confirmed.</li>
+        <li className="text-muted">Weddings aren’t held on Sundays.</li>
       </ul>
     </div>
   );

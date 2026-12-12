@@ -4,7 +4,7 @@
   Only dates the church has approved can be chosen, and a date that clashes with another wedding or a
   church event cannot be confirmed. The rules below are prototype defaults, to be confirmed:
   - Saturdays are the usual wedding days; a few approved weekdays (public holidays) are offered too.
-  - Sundays are not offered (open question §6, labelled “to be confirmed”).
+  - Sundays are not offered (decided by the product owner, 12 Dec 2026).
   - The earliest date is ten weeks ahead, so Form C (six weeks before) and the formalities notice
     still fall in the future and counselling has time to run.
 */
@@ -45,7 +45,7 @@ export interface CalendarDay {
 export function calendarDay(date: ISODay, today: ISODay = CALENDAR_TODAY): CalendarDay {
   const wd = weekday(date);
   if (daysBetween(today, date) < MIN_LEAD_DAYS) return { date, status: "too_soon", reason: "Too soon to prepare" };
-  if (wd === 0) return { date, status: "sunday", reason: "Sunday weddings to be confirmed" };
+  if (wd === 0) return { date, status: "sunday", reason: "No weddings on Sundays" };
   if (blackoutDates[date]) return { date, status: "blackout", reason: blackoutDates[date] };
   if (bookedDates[date]) return { date, status: "booked", reason: bookedDates[date] };
   if (wd === 6) return { date, status: "available" };

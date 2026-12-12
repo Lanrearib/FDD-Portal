@@ -109,36 +109,44 @@ docs/               The Update v2 plan and its progress
 - Email, and optionally SMS, for codes, links, reminders and templates; document and video storage; the
   audit log.
 
-## For the department: open questions
+## Decided
 
-The update says these need confirming. The prototype needed something to show, so it uses the default
-below. Each one is a single change once the department answers.
+The product owner answered these on 12 December 2026. The prototype already worked this way unless noted.
+
+| Question | Decision |
+|---|---|
+| Screening decisions | Three: Approve to Proceed opens the full form; Further Discussion Required keeps the case open for another meeting; Not Approved to Proceed stops the journey and tells the candidate to contact the counsellor |
+| Note with a screening decision | Optional. A comment is only required when a document is returned |
+| How the initial meeting is arranged | The candidate books an open time or sends preferred times for the counsellor to confirm |
+| Consent before the brother shares his intention | The letter must be accepted first |
+| How the sister’s response is recorded | She records it herself; the counsellor sees it |
+| Couple appointment | One shared appointment; each partner books their own place |
+| Who confirms the wedding date | One partner proposes, the other agrees, the counsellor confirms against the church calendar |
+| How far ahead a wedding date must be | At least 10 weeks |
+| Weddings on a Sunday | Not offered |
+| Who reviews attire | The Marriage Counsellor; approve, or request a correction with a comment |
+| Attire deadline | 21 days before the wedding |
+| Attire not approved by the deadline | Flagged overdue to the counsellor and couple; announcement dates don’t change |
+| Announcements | Automatic: the three Sundays immediately before the wedding (see conflict 1 below) |
+| Form C | The counsellor hands it over and records the send date in the portal |
+| Reminder channel | Email, also shown in the portal |
+| Formalities notice and Worship reminders | Notices only; nobody marks them complete |
+
+## Still open for the department
 
 | Open question | What the prototype does now |
 |---|---|
-| Screening decision labels and what each leads to | Approve to Proceed opens the full form; Further Discussion Required keeps the case open for another meeting; Not Approved to Proceed stops the journey and tells the candidate to contact the counsellor |
-| Note with a screening decision | Optional. A comment is only required when a document is returned |
 | What the counsellor asks and records at screening | Free-text note plus the decision; no fixed question list |
-| How the initial meeting is arranged | The candidate books an open time or sends preferred times; the counsellor confirms |
-| Must consent be accepted before the brother shares his intention? | Yes |
-| How the sister’s response is recorded | She records it herself; the counsellor sees it |
-| Couple appointment together or separately | One shared appointment that each candidate books; each person’s booking is shown |
-| Nuclear-introduction letter format | PDF, JPG or PNG upload; no template |
-| Which church calendar, and its blocked dates | A mock calendar with other weddings and church events crossed out |
-| How far ahead a wedding date must be | At least 10 weeks, so Form C and the formalities notice still fall in the future |
-| Who confirms the wedding date | One partner proposes (Proposed), the other agrees (Pending Confirmation), the counsellor confirms against the church calendar (Confirmed) |
-| Weddings on a Sunday | Not offered; labelled “to be confirmed” on the calendar |
-| Counselling programme | Five topic headings; no session content shown |
-| Form C | The counsellor presses Send Form C and the send date is recorded; how it actually reaches the couple is to be confirmed |
-| “Other approved information” sent with Form C | A Send information action that records what was sent and when; what it covers is to be confirmed |
-| Who reviews attire, and the criteria | The Marriage Counsellor; approve, or request a correction with a comment |
-| Attire deadline | 21 days before the wedding |
-| Announcement start: automatic or authorised | Automatic from the confirmed date |
-| Attire not approved by the deadline | Flagged overdue to the counsellor and candidate; announcement dates unchanged |
-| Formalities notice and Worship reminders | Shown with their dates and who is told, and listed in the counsellor’s milestone queue; nobody marks them complete in the prototype |
-| Reminder time of day and channel | Not modelled; assumed to be email |
-| The wedding date changes after Form C or attire | Not handled in the prototype |
-| Bereavement approval, payment checks and follow-up; conferences; Views; food bank and welfare; outreach figures | Placeholder pages only, listing what is known and what is being confirmed |
+| Nuclear-introduction letter content and format | PDF, JPG or PNG upload; no template |
+| Which church calendar is authoritative, who maintains it, blackout dates | A mock calendar with other weddings and church events crossed out |
+| Counselling programme outline | Five placeholder topic headings |
+| Attire approval criteria | None shown; the counsellor uses judgement |
+| “Other approved information” sent with Form C | A Send information action that records what and when |
+| Does the Worship Department get its own notification? | No; only the counsellor is reminded |
+| Worship reminder on both Friday and Saturday, or one | Sent on both days |
+| Reminder time of day | Not modelled |
+| The wedding date changes after Form C or attire | Not handled |
+| Bereavement approval, payment checks and follow-up; conferences; Views; food bank and welfare; outreach figures | Placeholder pages only |
 | Email code and identity check (not mentioned in the update) | Email code stays at sign-up; the photo ID moves into the full form |
 
 ## For the department: points in the update that conflict
