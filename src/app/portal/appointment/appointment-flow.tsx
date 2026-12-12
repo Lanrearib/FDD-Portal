@@ -28,6 +28,14 @@ const slots: { id: string; day: string; date: string; time: string; mode: Mode }
   { id: "s8", day: "Tue", date: "28 Oct", time: "17:00", mode: "video" },
 ];
 
+/** Times the counsellor has opened for couple appointments (longer, in person or video). */
+const coupleSlots: typeof slots = [
+  { id: "c1", day: "Wed", date: "22 Oct", time: "17:00", mode: "video" },
+  { id: "c2", day: "Fri", date: "24 Oct", time: "15:00", mode: "in_person" },
+  { id: "c3", day: "Sat", date: "25 Oct", time: "10:00", mode: "in_person" },
+  { id: "c4", day: "Tue", date: "28 Oct", time: "17:00", mode: "video" },
+];
+
 type View = "summary" | "book" | "request" | "requested" | "help";
 
 function CounsellorCard({ persona }: { persona: Persona }) {
@@ -90,6 +98,18 @@ function Booked({ a, onReschedule, rescheduled }: { a: AppointmentView; onResche
           </div>
         </dl>
       </div>
+      {a.couple && (
+        <ul className="mt-5 flex flex-wrap gap-2" aria-label="Who has booked">
+          <li>
+            <StatusPill tone={a.couple.youBooked ? "ok" : "action"}>{a.couple.youBooked ? "You’ve booked" : "You haven’t booked yet"}</StatusPill>
+          </li>
+          <li>
+            <StatusPill tone={a.couple.partnerBooked ? "ok" : "wait"}>
+              {a.couple.partnerBooked ? `${a.couple.partner} has booked` : `Waiting for ${a.couple.partner} to book`}
+            </StatusPill>
+          </li>
+        </ul>
+      )}
       {a.note && !done && <p className="mt-5 rounded-[14px] bg-sunken/70 p-3.5 text-[13.5px] text-ink-2">{a.note}</p>}
       {!done && onReschedule && (
         <div className="mt-6 flex flex-wrap gap-2">
@@ -157,17 +177,69 @@ export function AppointmentFlow({ persona }: { persona: Persona }) {
     );
   }
 
-  const visible = slots.filter((s) => mode === "all" || s.mode === mode);
+  const couple = a.couple;
+  const stageKey = couple ? "couple" : "meeting";
+  const source = couple ? coupleSlots : slots;
+  const partnerSlot = couple?.partnerBooked ? coupleSlots.find((s) => s.id === couple.partnerSlot) : undefined;
+  const visible = source.filter((s) => (mode === "all" || s.mode === mode) && s.id !== partnerSlot?.id);
   const days = [...new Set(visible.map((s) => `${s.day} ${s.date}`))];
-  const pickedSlot = slots.find((s) => s.id === picked);
+  const pickedSlot = source.find((s) => s.id === picked);
+
+  const book = (slot: (typeof slots)[number]) => {
+    const [dd, mon] = slot.date.split(" ");
+    const same = !couple || (couple.partnerBooked && couple.partnerSlot === slot.id);
+    setBooked({
+      ...a,
+      status: "scheduled",
+      day: dd,
+      month: mon,
+      weekday: slot.day,
+      dateLabel: `${slot.day} ${slot.date}`,
+      time: slot.time,
+      mode: modeMeta[slot.mode].label,
+      location: slot.mode === "in_person" ? `${persona.counsellor.office}, ${persona.counsellor.address}` : undefined,
+      couple: couple && { ...couple, youBooked: true, partnerBooked: same, partnerSlot: slot.id },
+      note: same ? undefined : `${couple!.partner} has been asked to book this new time too. Their earlier booking stays until they do.`,
+    });
+    setRescheduled(a.status === "scheduled");
+    updateStage(
+      stageKey,
+      same
+        ? {
+            state: "waiting",
+            status: a.status === "scheduled" ? "Rescheduled" : "Appointment Scheduled",
+            detail: `${slot.day} ${slot.date} at ${slot.time}${couple ? `, you and ${couple.partner} have both booked` : ` with ${persona.counsellor.name}`}`,
+            waitingOn: undefined,
+          }
+        : { state: "waiting", status: "Awaiting Partner Booking", detail: `You booked ${slot.day} ${slot.date} at ${slot.time}`, waitingOn: couple!.partner },
+    );
+    setPicked(null);
+    setView("summary");
+  };
 
   if (view === "book") {
     return (
       <div className="mt-7 space-y-6">
         <CounsellorCard persona={persona} />
+        {partnerSlot && (
+          <Card className="p-5 sm:p-6">
+            <p className="text-[13px] text-muted">{couple!.partner} has booked</p>
+            <p className="mt-0.5 text-[18px] font-semibold">
+              {partnerSlot.day} {partnerSlot.date} at {partnerSlot.time}, {modeMeta[partnerSlot.mode].label.toLowerCase()}
+            </p>
+            <p className="mt-1.5 max-w-[56ch] text-[14px] leading-relaxed text-ink-2">
+              The couple appointment is one meeting for you both with {persona.counsellor.name}. Book your place at the same time, or
+              suggest another below and {couple!.partner} will be asked to move.
+            </p>
+            <Button size="lg" className="mt-5" onClick={() => book(partnerSlot)}>
+              <Check className="size-4" strokeWidth={2.5} aria-hidden />
+              Book my place at this time
+            </Button>
+          </Card>
+        )}
         <div>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="t-h2">Choose a time</h2>
+            <h2 className="t-h2">{partnerSlot ? "Or suggest another time" : "Choose a time"}</h2>
             <div role="radiogroup" aria-label="How you’d like to meet" className="flex flex-wrap gap-1.5">
               {(["all", "in_person", "video", "phone"] as const).map((m) => (
                 <button
@@ -233,31 +305,7 @@ export function AppointmentFlow({ persona }: { persona: Persona }) {
                 {pickedSlot.day} {pickedSlot.date} at {pickedSlot.time}, {modeMeta[pickedSlot.mode].label.toLowerCase()}
               </p>
             </div>
-            <Button
-              size="lg"
-              onClick={() => {
-                const [dd, mon] = pickedSlot.date.split(" ");
-                setBooked({
-                  ...a,
-                  status: "scheduled",
-                  day: dd,
-                  month: mon,
-                  weekday: pickedSlot.day,
-                  dateLabel: `${pickedSlot.day} ${pickedSlot.date}`,
-                  time: pickedSlot.time,
-                  mode: modeMeta[pickedSlot.mode].label,
-                  location: pickedSlot.mode === "in_person" ? `${persona.counsellor.office}, ${persona.counsellor.address}` : undefined,
-                });
-                setRescheduled(a.status === "scheduled");
-                updateStage("meeting", {
-                  state: "waiting",
-                  status: a.status === "scheduled" ? "Rescheduled" : "Appointment Scheduled",
-                  detail: `${pickedSlot.day} ${pickedSlot.date} at ${pickedSlot.time} with ${persona.counsellor.name}`,
-                });
-                setPicked(null);
-                setView("summary");
-              }}
-            >
+            <Button size="lg" onClick={() => book(pickedSlot)}>
               <Check className="size-4" strokeWidth={2.5} aria-hidden />
               Book this time
             </Button>
@@ -271,7 +319,7 @@ export function AppointmentFlow({ persona }: { persona: Persona }) {
           <button type="button" onClick={() => setView("help")} className="font-medium underline decoration-line-strong underline-offset-4 hover:decoration-ink">
             Ask for help
           </button>
-          {booked && (
+          {booked && booked.status !== "required" && (
             <button type="button" onClick={() => setView("summary")} className="text-ink-2 hover:text-ink">
               Keep my current time
             </button>
@@ -396,7 +444,13 @@ export function AppointmentFlow({ persona }: { persona: Persona }) {
   // summary
   return (
     <div className="mt-7 space-y-5">
-      {booked && <Booked a={booked} rescheduled={rescheduled} onReschedule={booked.status === "scheduled" && booked.kind === "Initial counsellor meeting" ? () => setView("book") : undefined} />}
+      {booked && (
+        <Booked
+          a={booked}
+          rescheduled={rescheduled}
+          onReschedule={booked.status === "scheduled" && (booked.kind === "Initial counsellor meeting" || booked.couple) ? () => setView("book") : undefined}
+        />
+      )}
       {booked?.kind !== "Initial counsellor meeting" && (
         <Card className="p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2">

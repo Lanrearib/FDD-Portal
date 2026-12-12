@@ -24,6 +24,7 @@ import type { StageView } from "@/components/journey-path";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/form";
 import { Modal } from "@/components/modal";
 import { Avatar, Button, Card, StatusPill, type Tone } from "@/components/ui";
+import { calendarDay, canConfirm } from "@/lib/church-calendar";
 import { formatDay, weddingMilestones } from "@/lib/milestones";
 import { pastorById } from "@/lib/reference";
 import type { CaseRecord, Panel, Session } from "./case-data";
@@ -1380,6 +1381,99 @@ function Wedding({ record, panel, act }: { record: CaseRecord; panel: Extract<Pa
   );
 }
 
+/* ---------- Wedding date confirmation (Update v2 §2.1 step 11, §3) ---------- */
+
+function DateConfirmation({ record, panel, act }: { record: CaseRecord; panel: Extract<Panel, { kind: "date_confirmation" }>; act: Act }) {
+  const [returning, setReturning] = useState(false);
+  const [done, setDone] = useState<null | { ok: boolean }>(null);
+  const day = calendarDay(panel.date);
+  const ok = canConfirm(panel.date);
+  const m = weddingMilestones(panel.date);
+  const long = formatDay(panel.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+  if (done)
+    return done.ok ? (
+      <Resolved tone="ok" icon={<CalendarCheck className="size-5" aria-hidden />} title="Wedding date confirmed" body={`${long} is on the church calendar. ${record.firstName} and ${panel.partner} have been emailed, and every milestone is now dated from it.`} />
+    ) : (
+      <Resolved tone="bad" icon={<RotateCcw className="size-5" aria-hidden />} title="Asked for another date" body={`${record.firstName} and ${panel.partner} have been emailed your message and can choose again.`} />
+    );
+
+  const checks = [
+    { label: "Church-approved wedding day", pass: day.status !== "not_offered" && day.status !== "sunday" },
+    { label: "No other wedding on this date", pass: day.status !== "booked" },
+    { label: "No church event on this date", pass: day.status !== "blackout" },
+    { label: `Form C can go out on time (${formatDay(m.formC)})`, pass: day.status !== "too_soon" },
+  ];
+
+  return (
+    <PanelCard status="Pending Confirmation" tone="action" meta={<>Agreed by both <span className="font-semibold text-ink">{panel.agreedOn}</span></>} title={`Confirm ${long}`} intro={`${panel.proposedBy} proposed it and ${panel.partner} agreed. Confirming books it on the church calendar.`}>
+      <ul className="mt-5 space-y-2" aria-label="Church calendar check">
+        {checks.map((c) => (
+          <li key={c.label} className="flex items-center gap-3 text-[14px]">
+            <span className={clsx("flex size-5 shrink-0 items-center justify-center rounded-full", c.pass ? "bg-ok-soft text-ok" : "bg-bad-soft text-bad")}>
+              {c.pass ? <Check className="size-3" strokeWidth={3} aria-hidden /> : <ShieldX className="size-3" aria-hidden />}
+            </span>
+            {c.label}
+          </li>
+        ))}
+      </ul>
+      {!ok && (
+        <p role="alert" className="mt-4 rounded-[14px] bg-bad-soft/60 p-3.5 text-[14px]">
+          This date clashes with the church calendar{day.reason ? `: ${day.reason.toLowerCase()}` : ""}. Ask the couple for another date.
+        </p>
+      )}
+      {!returning ? (
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button
+            size="lg"
+            disabled={!ok}
+            onClick={() => {
+              setDone({ ok: true });
+              act({
+                log: "Confirmed the wedding date",
+                detail: `${long}, on the church calendar.`,
+                toast: `Date confirmed. ${record.firstName} and ${panel.partner} have been emailed.`,
+                stages: [
+                  { key: "date", patch: { state: "done", status: "Completed", detail: `${formatDay(panel.date, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}, confirmed` } },
+                  { key: "formC", patch: { state: "waiting", status: "Upcoming", detail: `Send by ${formatDay(m.formC)}`, lockReason: undefined } },
+                ],
+              });
+            }}
+          >
+            <CalendarCheck className="size-4" aria-hidden />
+            Confirm date
+          </Button>
+          <Button size="lg" variant="secondary" onClick={() => setReturning(true)}>
+            <RotateCcw className="size-4" aria-hidden />
+            Ask for another date
+          </Button>
+        </div>
+      ) : (
+        <ReturnForm
+          firstName={record.firstName}
+          submitLabel="Send to the couple"
+          onCancel={() => setReturning(false)}
+          reasons={[
+            { label: "Clashes with the calendar", message: "That date is no longer free on the church calendar. Please choose another." },
+            { label: "Counselling won’t finish", message: "The programme needs a little more time before that date. Please choose a later one." },
+            { label: "Something else", message: "" },
+          ]}
+          onSubmit={(reason, message) => {
+            setDone({ ok: false });
+            act({
+              log: "Asked the couple for another wedding date",
+              detail: `Reason: ${reason.toLowerCase()}.`,
+              toast: `Message sent to ${record.firstName} and ${panel.partner}.`,
+              message,
+              stages: [{ key: "date", patch: { state: "returned", status: "Choose Another Date", detail: reason } }],
+            });
+          }}
+        />
+      )}
+    </PanelCard>
+  );
+}
+
 export function DecisionPanel({ record, act }: { record: CaseRecord; act: Act }) {
   const p = record.panel;
   switch (p.kind) {
@@ -1405,6 +1499,8 @@ export function DecisionPanel({ record, act }: { record: CaseRecord; act: Act })
       return <NuclearLetter record={record} panel={p} act={act} />;
     case "wedding":
       return <Wedding record={record} panel={p} act={act} />;
+    case "date_confirmation":
+      return <DateConfirmation record={record} panel={p} act={act} />;
   }
 }
 

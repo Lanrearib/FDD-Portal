@@ -92,6 +92,15 @@ export type Panel =
       previous: { version: number; uploaded: string; reason: string }[];
     }
   | {
+      /** A wedding date both candidates have agreed, to confirm against the church calendar (Update v2 §3). */
+      kind: "date_confirmation";
+      partner: string;
+      date: string;
+      proposedBy: string;
+      proposedOn: string;
+      agreedOn: string;
+    }
+  | {
       /** Date-driven wedding milestones (Update v2 §5). */
       kind: "wedding";
       partner: string;
@@ -692,6 +701,37 @@ const records: CaseRecord[] = [
       { id: "h3", when: "Yesterday, 19:12", actor: "Ronke Bello", actorType: "candidate", action: "Uploaded the bride’s gown video" },
       { id: "h2", when: "13 Oct, 10:00", actor: ngozi, actorType: "staff", action: "Approved the groom’s suit" },
       { id: "h1", when: "26 Sep, 09:00", actor: ngozi, actorType: "staff", action: "Sent Form C (Marriage Registry) to the couple" },
+    ],
+  },
+  {
+    id: "c17",
+    name: "Tobi Ogundipe",
+    firstName: "Tobi",
+    journey: "Brother",
+    profileRef: "FD-7C4J1Q",
+    proposalRef: "APP-26-0352",
+    validation: { label: "In Progress", tone: "info" },
+    zone: "Ikeja Zone",
+    area: "Lagos Area",
+    registered: "6 Aug 2026",
+    pastor: "Pastor Samuel Adeyemi",
+    profile: profile("Tobi Ogundipe", { phone: "+234 803 555 0175", age: 34, church: "Ikeja Central" }),
+    stages: stages("Brother", {
+      pastor: done(), meeting: done(), decision: done(), form: done(), consent: done(), intention: done(),
+      response: done("Funmi accepted 14 Sep"),
+      couple: done("Held together 26 Sep"),
+      nuclear: done("Letter approved 13 Oct"),
+      date: { state: "action", status: "Pending Confirmation", detail: "Sat 23 Jan 2027, both agreed" },
+      counselling: { state: "waiting", status: "Starting", detail: "Session 1 on Thu 30 Oct" },
+    }),
+    panel: { kind: "date_confirmation", partner: "Funmi Alade", date: "2027-01-23", proposedBy: "Tobi", proposedOn: "Yesterday, 20:10", agreedOn: "Today, 07:45" },
+    proposalCase: { ref: "PC-26-0104", label: "With Funmi Alade, choosing a wedding date", href: "/staff/cases" },
+    routing: routing("6 Aug"),
+    notes: [],
+    messages: [],
+    history: [
+      { id: "h2", when: "Today, 07:45", actor: "Funmi Alade", actorType: "candidate", action: "Agreed the proposed wedding date", detail: "Saturday 23 January 2027." },
+      { id: "h1", when: "Yesterday, 20:10", actor: "Tobi Ogundipe", actorType: "candidate", action: "Proposed a wedding date", detail: "Saturday 23 January 2027." },
     ],
   },
 ];

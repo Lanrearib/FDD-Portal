@@ -42,17 +42,20 @@ interface StageDef {
   href: string;
   /** What must happen first, shown while the step is locked. */
   lockReason: string | Record<Gender, string>;
+  /** Counsellor wording for the lock reason, where the candidate wording says “you”. */
+  staffLockReason?: string;
   only?: Gender;
 }
 
 const DEFS: StageDef[] = [
-  { key: "pastor", phase: "approval", title: "Pastor referral", href: "/portal/pastor", lockReason: "Your first step." },
+  { key: "pastor", phase: "approval", title: "Pastor referral", href: "/portal/pastor", lockReason: "Your first step.", staffLockReason: "The first step." },
   {
     key: "meeting",
     phase: "approval",
     title: "Initial counsellor meeting",
     href: "/portal/appointment",
     lockReason: "Opens when your Pastor has referred you to the Marriage Counsellor.",
+    staffLockReason: "Opens when their Pastor has referred them.",
   },
   {
     key: "decision",
@@ -60,6 +63,7 @@ const DEFS: StageDef[] = [
     title: "Counsellor’s decision",
     href: "/portal/decision",
     lockReason: "The counsellor decides after your initial meeting.",
+    staffLockReason: "Recorded after the initial meeting.",
   },
   {
     key: "form",
@@ -74,6 +78,7 @@ const DEFS: StageDef[] = [
     title: "Parental consent letter",
     href: "/portal/documents",
     lockReason: "Opens when your registration form is complete.",
+    staffLockReason: "Opens when their photo ID is verified.",
   },
   {
     key: "intention",
@@ -82,6 +87,7 @@ const DEFS: StageDef[] = [
     staffTitle: "Intention shared with the sister",
     href: "/portal/proposal",
     lockReason: "Opens when your consent letter is accepted.",
+    staffLockReason: "Opens when his consent letter is accepted.",
     only: "brother",
   },
   {
@@ -94,13 +100,15 @@ const DEFS: StageDef[] = [
       brother: "Follows after you share your intention.",
       sister: "Opens when your consent letter is accepted and the brother has linked his proposal.",
     },
+    staffLockReason: "Follows the brother’s intention.",
   },
   {
     key: "couple",
     phase: "proposal",
     title: "Couple appointment",
     href: "/portal/appointment",
-    lockReason: "Opens after a positive response. You both book it.",
+    lockReason: "Opens after a positive response. You each book your place.",
+    staffLockReason: "Opens after a positive response. Each of them books a place.",
   },
   {
     key: "nuclear",
@@ -109,6 +117,7 @@ const DEFS: StageDef[] = [
     staffTitle: { brother: "Nuclear introduction and letter", sister: "Nuclear introduction" },
     href: "/portal/wedding",
     lockReason: "Follows your couple appointment.",
+    staffLockReason: "Follows the couple appointment.",
   },
   {
     key: "date",
@@ -130,6 +139,7 @@ const DEFS: StageDef[] = [
     title: "Form C (Marriage Registry)",
     href: "/portal/wedding",
     lockReason: "Sent to you six weeks before your wedding date.",
+    staffLockReason: "Sent six weeks before the wedding date.",
   },
   {
     key: "attire",
@@ -137,6 +147,7 @@ const DEFS: StageDef[] = [
     title: "Attire approval",
     href: "/portal/wedding",
     lockReason: "Videos due three weeks before your wedding date.",
+    staffLockReason: "Videos due three weeks before the wedding date.",
   },
   {
     key: "announcements",
@@ -144,6 +155,7 @@ const DEFS: StageDef[] = [
     title: "Announcements",
     href: "/portal/wedding",
     lockReason: "Made on the three Sundays before your wedding.",
+    staffLockReason: "Made on the three Sundays before the wedding.",
   },
 ];
 
@@ -182,7 +194,7 @@ export function buildJourney(
       detail: p.detail,
       tone: p.tone,
       waitingOn: p.waitingOn,
-      lockReason: state === "locked" ? (p.lockReason ?? pick(d.lockReason, gender)) : undefined,
+      lockReason: state === "locked" ? (p.lockReason ?? (audience === "staff" && d.staffLockReason ? d.staffLockReason : pick(d.lockReason, gender))) : undefined,
     };
   });
 }

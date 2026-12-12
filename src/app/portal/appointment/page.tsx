@@ -11,7 +11,11 @@ export default async function AppointmentPage() {
     <PortalFrame persona={persona}>
       <PageHeader
         title="Appointments"
-        description={`Meet ${persona.counsellor.name}, the marriage counsellor for ${persona.zone}. Your initial meeting comes after your Pastor refers you, and before the full registration form.`}
+        description={
+          persona.appointment?.couple
+            ? `Your couple appointment with ${persona.counsellor.name}. It’s one meeting for you and ${persona.appointment.couple.partner}, and each of you books your own place.`
+            : `Meet ${persona.counsellor.name}, the marriage counsellor for ${persona.zone}. Your initial meeting comes after your Pastor refers you, and before the full registration form.`
+        }
       />
       <AppointmentFlow persona={persona} />
     </PortalFrame>

@@ -15,8 +15,8 @@ Section numbers in brackets refer to the update.
 | Date rules (`src/lib/milestones.ts`) | Done, tested |
 | 1. Candidate journey resequence | Done, tested (`e2e/journey-v2.spec.ts`) |
 | 2. Counsellor operations | Done, tested (`e2e/counsellor-v2.spec.ts`) |
-| 3. Post-introduction milestones | Next |
-| 4. Date-driven stages | Not started |
+| 3. Post-introduction milestones | Done, tested (`e2e/post-introduction-v2.spec.ts`; calendar rules in `src/lib/church-calendar.ts`) |
+| 4. Date-driven stages | Next |
 | 5. Other departmental services | Not started |
 | 6. Verification and hand-off | Not started |
 

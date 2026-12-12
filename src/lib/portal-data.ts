@@ -10,7 +10,7 @@ import type { Tone } from "@/components/ui";
 import { buildJourney, done, STATUS } from "./journey";
 import { formatDay, weddingMilestones } from "./milestones";
 
-export type PersonaId = "new" | "funke" | "chiamaka" | "adaeze" | "tunde" | "daniel" | "zainab" | "kunle";
+export type PersonaId = "new" | "funke" | "chiamaka" | "adaeze" | "tunde" | "daniel" | "zainab" | "yemi" | "seyi" | "tobi" | "kunle";
 
 export interface NextAction {
   tone: Tone;
@@ -43,7 +43,15 @@ export interface AppointmentView {
   location?: string;
   with: string;
   note?: string;
+  /** Couple appointment: one shared appointment that each candidate books (Update v2 §2.1 step 9). */
+  couple?: { partner: string; partnerBooked: boolean; partnerSlot?: string; youBooked: boolean };
 }
+
+/** The brother’s letter to the Marriage Counsellor after the nuclear introduction (Update v2 §3). */
+export type LetterStatus = "Not Submitted" | "Submitted" | "Under Review" | "Approved" | "Returned for Correction";
+
+/** Wedding date chosen from the church calendar (Update v2 §3). */
+export type DateStatus = "Choose" | "Proposed" | "Pending Confirmation" | "Confirmed";
 
 export interface Update {
   icon: "alert" | "calendar" | "file" | "shield" | "mail" | "heart" | "check";
@@ -123,6 +131,9 @@ export interface Persona {
   notice?: { title: string; body: string; href: string; cta: string };
   /** Confirmed wedding date, ISO day; the anchor for date-driven milestones. */
   weddingDate?: string;
+  partner?: { name: string; firstName: string };
+  nuclear?: { heldOn: string; letter: LetterStatus; returnNote?: string };
+  dateChoice?: { status: DateStatus; date?: string; proposedBy?: string };
   next: NextAction;
   checks: Check[];
   appointment: AppointmentView | null;
@@ -756,6 +767,9 @@ const kunle: Persona = {
   decision: { outcome: "approved", when: "12 Aug" },
   form: { status: "submitted", submittedOn: "14 Aug" },
   weddingDate: KUNLE_WEDDING,
+  partner: { name: "Bisi Martins", firstName: "Bisi" },
+  nuclear: { heldOn: "Saturday 27 September", letter: "Approved" },
+  dateChoice: { status: "Confirmed", date: KUNLE_WEDDING },
   next: {
     tone: "info",
     status: "Scheduled",
@@ -809,5 +823,241 @@ const kunle: Persona = {
   ],
 };
 
-export const personas: Record<PersonaId, Persona> = { new: femi, funke, chiamaka, adaeze, tunde, daniel, zainab, kunle };
+/* ---------------- Yemi: books her place at the couple appointment ---------------- */
+
+const outline: Session[] = [
+  { title: "Foundations of a Christian marriage", description: "Covenant, roles and expectations.", status: "not_scheduled" },
+  { title: "Communication and conflict", description: "Listening well and resolving disagreements.", status: "not_scheduled" },
+  { title: "Finances and stewardship", description: "Budgeting, giving and shared decisions.", status: "not_scheduled" },
+  { title: "Family, in-laws and expectations", description: "Building a new household with both families.", status: "not_scheduled" },
+  { title: "Final review and sign-off", description: "Your counsellor confirms the programme is complete.", status: "not_scheduled" },
+];
+
+const yemi: Persona = {
+  id: "yemi",
+  name: "Yemi Coker",
+  firstName: "Yemi",
+  gender: "sister",
+  profileRef: "FD-5D2W7K",
+  proposalRef: "APP-26-0377",
+  email: "yemi.coker@example.com",
+  phone: "+234 802 555 0147",
+  dob: "18 May 1997",
+  church: "Ogba",
+  zone: "Ikeja Zone",
+  area: "Lagos Area",
+  registered: "21 Aug 2026",
+  profileConfirmed: "21 Aug 2026",
+  overallStatus: { label: "In Progress", tone: "info" },
+  counsellor,
+  pastor: {
+    name: "Pastor Grace Bello",
+    church: "Ogba",
+    status: "Referred you on 23 Aug",
+    tone: "ok",
+    referral: { state: "referred", linkSent: "21 Aug, 19:00", opened: "22 Aug, 08:10", referredOn: "23 Aug, 10:00" },
+  },
+  partner: { name: "Dayo Fashola", firstName: "Dayo" },
+  stages: buildJourney("sister", {
+    pastor: done("Pastor Grace Bello referred you on 23 Aug"),
+    meeting: done("Held 28 Aug"),
+    decision: done("Approved to proceed on 28 Aug"),
+    form: done("Submitted 30 Aug"),
+    consent: done("Accepted 10 Sep"),
+    response: done("You accepted Dayo’s proposal on 11 Oct"),
+    couple: { state: "action", status: STATUS.appointmentRequired, detail: "Dayo has booked Fri 24 Oct. Book your place." },
+  }),
+  decision: { outcome: "approved", when: "28 Aug" },
+  form: { status: "submitted", submittedOn: "30 Aug" },
+  next: {
+    tone: "action",
+    status: STATUS.appointmentRequired,
+    title: "Book your place at the couple appointment",
+    body: "You and Dayo meet Sis. Ngozi Okafor together. Dayo has booked Friday 24 October at 15:00. Book your place at the same time, or suggest another.",
+    primary: { label: "Book your place", href: "/portal/appointment", icon: "calendar" },
+    secondary: { label: "Message your counsellor", href: "/portal/messages" },
+    footnote: "Each of you books your own place, so the counsellor knows you’re both coming.",
+  },
+  checks: [
+    { label: "Pastor Grace Bello", meta: "Referred you on 23 Aug", tone: "ok", state: "done" },
+    { label: "Initial counsellor meeting", meta: "Held 28 Aug", tone: "ok", state: "done" },
+    { label: "Approval to proceed", meta: "Approved 28 Aug", tone: "ok", state: "done" },
+  ],
+  appointment: {
+    status: "required",
+    kind: "Couple appointment",
+    with: "Sis. Ngozi Okafor",
+    couple: { partner: "Dayo", partnerBooked: true, partnerSlot: "c2", youBooked: false },
+  },
+  identity: { status: "verified", docType: "National ID card", when: "1 Sep" },
+  consent: { status: "accepted", versions: [{ version: 1, fileName: "consent-coker.pdf", uploaded: "8 Sep, 20:15", status: "Accepted" }] },
+  updates: [
+    { icon: "calendar", tone: "info", title: "Dayo booked the couple appointment", body: "Friday 24 October at 15:00. Book your place too.", when: "Tue 14 Oct, 19:30" },
+    { icon: "heart", tone: "ok", title: "You accepted Dayo’s proposal", body: "Your next step is the couple appointment.", when: "Sat 11 Oct, 12:00" },
+  ],
+  messages: [
+    { id: "m1", from: "counsellor", author: "Sis. Ngozi Okafor", body: "Congratulations to you both. Please each book your place at our couple appointment.", when: "11 Oct, 13:00" },
+  ],
+  unread: 0,
+  proposal: { kind: "active", partnerFirstName: "Dayo", caseRef: "PC-26-0121", acceptedOn: "11 October" },
+  history: [],
+};
+
+/* ---------------- Seyi: nuclear introduction held, letter to send ---------------- */
+
+const seyi: Persona = {
+  ...yemi,
+  id: "seyi",
+  name: "Seyi Ogunleye",
+  firstName: "Seyi",
+  gender: "brother",
+  profileRef: "FD-2R5V8C",
+  proposalRef: "APP-26-0371",
+  email: "seyi.ogunleye@example.com",
+  phone: "+234 806 555 0133",
+  dob: "2 February 1994",
+  church: "Maryland",
+  registered: "18 Aug 2026",
+  profileConfirmed: "18 Aug 2026",
+  pastor: {
+    name: "Pastor John Ojo",
+    church: "Maryland",
+    status: "Referred you on 20 Aug",
+    tone: "ok",
+    referral: { state: "referred", linkSent: "18 Aug, 20:00", opened: "19 Aug, 07:30", referredOn: "20 Aug, 09:00" },
+  },
+  partner: { name: "Toyin Bakare", firstName: "Toyin" },
+  stages: buildJourney("brother", {
+    pastor: done("Pastor John Ojo referred you on 20 Aug"),
+    meeting: done("Held 25 Aug"),
+    decision: done("Approved to proceed on 25 Aug"),
+    form: done("Submitted 27 Aug"),
+    consent: done("Accepted 2 Sep"),
+    intention: done("Shared on 6 Sep"),
+    response: done("Toyin accepted on 27 Sep"),
+    couple: done("Held together on 9 Oct"),
+    nuclear: { state: "action", status: "Letter to send", detail: "Introduction held Sat 11 Oct. Send your letter." },
+  }),
+  decision: { outcome: "approved", when: "25 Aug" },
+  form: { status: "submitted", submittedOn: "27 Aug" },
+  nuclear: { heldOn: "Saturday 11 October", letter: "Not Submitted" },
+  next: {
+    tone: "action",
+    status: "Letter to send",
+    title: "Send your letter to the Marriage Counsellor",
+    body: "Your nuclear introduction with Toyin’s family was held on Saturday 11 October. Write a short letter to Sis. Ngozi Okafor saying when it took place and who attended.",
+    primary: { label: "Upload your letter", href: "/portal/wedding", icon: "upload" },
+    secondary: { label: "Ask a question", href: "/portal/messages" },
+    footnote: "Once the counsellor approves it, you and Toyin choose your wedding date from the church calendar.",
+  },
+  checks: [
+    { label: "Pastor John Ojo", meta: "Referred you on 20 Aug", tone: "ok", state: "done" },
+    { label: "Initial counsellor meeting", meta: "Held 25 Aug", tone: "ok", state: "done" },
+    { label: "Approval to proceed", meta: "Approved 25 Aug", tone: "ok", state: "done" },
+  ],
+  appointment: {
+    status: "completed",
+    kind: "Couple appointment",
+    day: "9",
+    month: "Oct",
+    weekday: "Thu",
+    dateLabel: "Thursday 9 October",
+    time: "11:00 to 12:00",
+    mode: "In person",
+    location: "Ikeja Zone Family Office, 14 Allen Avenue",
+    with: "Sis. Ngozi Okafor",
+    couple: { partner: "Toyin", partnerBooked: true, youBooked: true },
+  },
+  identity: { status: "verified", docType: "International passport", when: "28 Aug" },
+  consent: { status: "accepted", versions: [{ version: 1, fileName: "consent-ogunleye.pdf", uploaded: "31 Aug, 18:00", status: "Accepted" }] },
+  updates: [
+    { icon: "check", tone: "ok", title: "Nuclear introduction held", body: "With Toyin’s family. Your letter to the counsellor is next.", when: "Sat 11 Oct, 18:00" },
+    { icon: "check", tone: "ok", title: "Couple appointment held", body: "You both attended.", when: "Thu 9 Oct, 12:05" },
+  ],
+  messages: [
+    { id: "m1", from: "counsellor", author: "Sis. Ngozi Okafor", body: "Thank you both for coming in. After your nuclear introduction, please send me your letter here in the portal.", when: "9 Oct, 12:30" },
+  ],
+  proposal: { kind: "active", partnerFirstName: "Toyin", caseRef: "PC-26-0097", acceptedOn: "27 September" },
+};
+
+/* ---------------- Tobi: letter approved, choosing the wedding date ---------------- */
+
+const tobi: Persona = {
+  ...seyi,
+  id: "tobi",
+  name: "Tobi Ogundipe",
+  firstName: "Tobi",
+  profileRef: "FD-7C4J1Q",
+  proposalRef: "APP-26-0352",
+  email: "tobi.ogundipe@example.com",
+  phone: "+234 803 555 0175",
+  dob: "11 June 1992",
+  church: "Ikeja Central",
+  registered: "6 Aug 2026",
+  profileConfirmed: "6 Aug 2026",
+  pastor: {
+    name: "Pastor Samuel Adeyemi",
+    church: "Ikeja Central",
+    status: "Referred you on 8 Aug",
+    tone: "ok",
+    referral: { state: "referred", linkSent: "6 Aug, 20:00", opened: "7 Aug, 07:30", referredOn: "8 Aug, 09:00" },
+  },
+  partner: { name: "Funmi Alade", firstName: "Funmi" },
+  stages: buildJourney("brother", {
+    pastor: done("Pastor Samuel Adeyemi referred you on 8 Aug"),
+    meeting: done("Held 13 Aug"),
+    decision: done("Approved to proceed on 13 Aug"),
+    form: done("Submitted 15 Aug"),
+    consent: done("Accepted 22 Aug"),
+    intention: done("Shared on 26 Aug"),
+    response: done("Funmi accepted on 14 Sep"),
+    couple: done("Held together on 26 Sep"),
+    nuclear: done("Your letter was approved on 13 Oct"),
+    date: { state: "action", status: "Choose a Date", detail: "From the church calendar" },
+    counselling: { state: "waiting", status: "Starting", detail: "Session 1 on Thu 30 Oct" },
+  }),
+  decision: { outcome: "approved", when: "13 Aug" },
+  form: { status: "submitted", submittedOn: "15 Aug" },
+  nuclear: { heldOn: "Saturday 4 October", letter: "Approved" },
+  dateChoice: { status: "Choose" },
+  next: {
+    tone: "action",
+    status: "Choose a Date",
+    title: "Choose your wedding date",
+    body: "Your letter has been approved and counselling is about to begin. Pick a date from the church calendar with Funmi. Every other wedding milestone is worked out from it.",
+    primary: { label: "Open the church calendar", href: "/portal/wedding", icon: "calendar" },
+    secondary: { label: "See your counselling programme", href: "/portal/counselling" },
+    footnote: "Dates already taken, or kept for church events, can’t be chosen.",
+  },
+  checks: [
+    { label: "Pastor Samuel Adeyemi", meta: "Referred you on 8 Aug", tone: "ok", state: "done" },
+    { label: "Initial counsellor meeting", meta: "Held 13 Aug", tone: "ok", state: "done" },
+    { label: "Approval to proceed", meta: "Approved 13 Aug", tone: "ok", state: "done" },
+  ],
+  appointment: {
+    status: "scheduled",
+    kind: "Counselling session 1",
+    day: "30",
+    month: "Oct",
+    weekday: "Thu",
+    dateLabel: "Thursday 30 October",
+    time: "11:00 to 12:15",
+    mode: "In person",
+    location: "Ikeja Zone Family Office, 14 Allen Avenue",
+    with: "Sis. Ngozi Okafor",
+  },
+  identity: { status: "verified", docType: "National ID card", when: "16 Aug" },
+  consent: { status: "accepted", versions: [{ version: 1, fileName: "consent-ogundipe.pdf", uploaded: "20 Aug, 19:00", status: "Accepted" }] },
+  updates: [
+    { icon: "check", tone: "ok", title: "Your letter was approved", body: "You can now choose your wedding date.", when: "Mon 13 Oct, 10:00" },
+    { icon: "calendar", tone: "info", title: "Counselling session 1 booked", body: "Thu 30 Oct at 11:00.", when: "Mon 13 Oct, 10:05" },
+  ],
+  messages: [
+    { id: "m1", from: "counsellor", author: "Sis. Ngozi Okafor", body: "Your letter is approved, thank you. Please choose a wedding date with Funmi before our first counselling session.", when: "13 Oct, 10:10" },
+  ],
+  proposal: { kind: "active", partnerFirstName: "Funmi", caseRef: "PC-26-0104", acceptedOn: "14 September" },
+  sessions: outline.map((x, i) => (i === 0 ? { ...x, status: "scheduled", when: "Thu 30 Oct, 11:00", where: "Ikeja Zone Family Office" } : x)),
+};
+
+export const personas: Record<PersonaId, Persona> = { new: femi, funke, chiamaka, adaeze, tunde, daniel, zainab, yemi, seyi, tobi, kunle };
 export const personaIds = Object.keys(personas) as PersonaId[];

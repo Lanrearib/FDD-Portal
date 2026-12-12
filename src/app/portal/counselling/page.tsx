@@ -5,7 +5,7 @@ import { PageHeader, PortalFrame } from "@/components/portal/portal-frame";
 import { Card, StatusPill } from "@/components/ui";
 import { getPersona } from "@/lib/portal";
 
-export const metadata: Metadata = { title: "Counselling" };
+export const metadata: Metadata = { title: "Counselling programme" };
 
 export default async function CounsellingPage() {
   const p = await getPersona();
@@ -16,11 +16,11 @@ export default async function CounsellingPage() {
   return (
     <PortalFrame persona={p}>
       <PageHeader
-        title="Counselling"
+        title="Counselling programme"
         description={
           partner
-            ? `Your counselling plan with ${partner}. Your counsellor schedules each session and signs it off when you’ve both attended.`
-            : "Counselling begins once a proposal is accepted. Your counsellor plans the sessions with you both."
+            ? `The outline of your marriage counselling with ${partner}. Your counsellor schedules each session and signs it off when you’ve both attended.`
+            : "Marriage counselling begins after your nuclear introduction. Your counsellor plans the sessions with you both."
         }
       />
 
@@ -33,7 +33,7 @@ export default async function CounsellingPage() {
             <div>
               <h2 className="t-h2">Not open yet</h2>
               <p className="mt-2 max-w-[56ch] text-[14.5px] leading-relaxed text-ink-2">
-                {p.gender === "sister" ? "This opens if you accept a proposal." : "This opens once the sister accepts your proposal."}
+                The programme outline opens after your nuclear introduction, when you choose your wedding date.
               </p>
             </div>
           </div>
@@ -51,7 +51,11 @@ export default async function CounsellingPage() {
             </p>
           </div>
 
-          <ol className="mt-6 space-y-3">
+          <p className="mt-4 text-[13.5px] text-muted">
+            The topics are listed here so you know what’s ahead. What’s discussed in each session stays between you and your counsellor.
+          </p>
+
+          <ol className="mt-4 space-y-3">
             {sessions.map((s, i) => (
               <li key={s.title}>
                 <Card className={clsx("p-5 sm:px-6", s.status === "not_scheduled" && "bg-surface/70 shadow-none")}>

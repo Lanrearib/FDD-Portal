@@ -2,6 +2,7 @@ import clsx from "clsx";
 import {
   BellRing,
   CalendarClock,
+  CalendarHeart,
   ClipboardCheck,
   FileCheck2,
   FileStack,
@@ -105,6 +106,15 @@ const attention: { group: string; items: Attention[] }[] = [
         who: "Funke Adebayo",
         meta: "3 preferred times, in person",
         action: "Confirm a time",
+      },
+      {
+        id: "a8",
+        href: "/staff/candidates/c17",
+        icon: CalendarHeart,
+        title: "Wedding date to confirm",
+        who: "Tobi Ogundipe and Funmi Alade",
+        meta: "Sat 23 Jan 2027, both agreed",
+        action: "Check calendar",
       },
     ],
   },
@@ -260,7 +270,7 @@ export default function StaffOverview() {
           <div>
             <h1 className="t-h1">Good afternoon, {user.firstName}</h1>
             <p className="mt-2 max-w-[56ch] text-[15.5px] leading-relaxed text-ink-2">
-              Seven items need you and one is overdue. Form C for Kunle and Bisi is due on 24 October, and your
+              Eight items need you and one is overdue. Form C for Kunle and Bisi is due on 24 October, and your
               next session is tomorrow at 11:00.
             </p>
           </div>

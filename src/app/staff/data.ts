@@ -61,6 +61,7 @@ export const candidates: CandidateRow[] = [
   row("c6", "Ifeoma Chukwu", "FD-8W3D5M", "Sister", "r", "Pastor referral", "Further Information Required", "bad", "You", "Pastor Michael Ade (Zonal)", "3 days ago", ["needs_you", "pastor"]),
   row("c5", "Tunde Bakare", "FD-7K3P9Q", "Brother", "ddddr", "Parental consent letter", "Returned for Correction", "bad", "Candidate", "Pastor Samuel Adeyemi", "Yesterday"),
   row("c10", "Zainab Yusuf", "FD-3H2G6S", "Sister", "ddddda", "Response to the proposal", "Awaiting Candidate", "wait", "Candidate", "Pastor Michael Ade", "2 days ago"),
+  row("c17", "Tobi Ogundipe", "FD-7C4J1Q", "Brother", "dddddddddaw", "Wedding date", "Pending Confirmation", "action", "You", "Pastor Samuel Adeyemi", "Today", ["needs_you"]),
   row("c7", "Kunle Ajayi", "FD-4R7B2Y", "Brother", "ddddddddddww", "Marriage counselling, session 2 of 5", "In Progress", "info", "You", "Pastor Samuel Adeyemi", "4 days ago", ["counselling"]),
   row("c8", "Bisi Martins", "FD-6J9C4V", "Sister", "dddddddddww", "Marriage counselling, session 2 of 5", "In Progress", "info", "You", "Pastor Grace Bello", "4 days ago", ["counselling"]),
   row("c12", "Femi Adeola", "FD-8N2K4R", "Brother", "w", "Pastor referral", "Awaiting Pastor", "wait", "Pastor", "Pastor Grace Bello", "Today"),
