@@ -9,18 +9,18 @@ import { daysBetween, formatDay, MOCK_TODAY, weddingMilestones } from "@/lib/mil
 
 /* Update v2 §4.4 and §5: date-driven milestones for every couple with a confirmed wedding date. */
 const TODAY = MOCK_TODAY;
-const couples: { names: string; wedding: string; href: string; attire: string; attireDone?: boolean }[] = [
+const couples: { names: string; wedding: string; href: string; attire: string; attireDone?: boolean; caseRef?: string }[] = [
   { names: "Chidi Obi and Ada Nnaji", wedding: "2026-10-31", href: "/staff/candidates", attire: "2 of 3 approved; the chief bridesmaid’s outfit is missing" },
   { names: "Kunle Ajayi and Bisi Martins", wedding: "2026-12-05", href: "/staff/candidates/c7", attire: "0 of 3 videos in" },
-  { names: "Wale Adisa and Ronke Bello", wedding: "2026-11-07", href: "/staff/candidates/c15", attire: "1 of 3 approved, 1 to review" },
+  { names: "Wale Adisa and Ronke Bello", wedding: "2026-11-07", href: "/staff/candidates/c15", attire: "1 of 3 approved, 1 to review", caseRef: "PC-26-0064" },
 ];
 
 type Item = { id: string; kind: "formC" | "attire" | "announcement" | "notice"; title: string; who: string; date: string; href: string; note?: string };
 
-function items(): Item[] {
+function items(changed: Record<string, string>): Item[] {
   const out: Item[] = [];
   for (const c of couples) {
-    const m = weddingMilestones(c.wedding);
+    const m = weddingMilestones((c.caseRef && changed[c.caseRef]) || c.wedding);
     out.push({ id: `${c.names}-formC`, kind: "formC", title: "Send Form C (Marriage Registry)", who: c.names, date: m.formC, href: c.href });
     if (!c.attireDone) out.push({ id: `${c.names}-attire`, kind: "attire", title: "Attire videos due", who: c.names, date: m.attire, href: c.href, note: c.attire });
     out.push({ id: `${c.names}-formalities`, kind: "notice", title: "Wedding formalities notice", who: c.names, date: m.formalitiesNotice, href: c.href, note: "Sent to you, the Pastor and the couple" });
@@ -39,11 +39,12 @@ function items(): Item[] {
 
 const icons = { formC: FileOutput, attire: Shirt, announcement: Megaphone, notice: BellRing };
 
-export function MilestoneQueue() {
+/** `changed`: new wedding dates by proposal case, when the counsellor has moved one. */
+export function MilestoneQueue({ changed = {} }: { changed?: Record<string, string> }) {
   // Form C send dates (Update v2 §4: record send status and date).
   const [sent, setSent] = useState<Record<string, string>>({ "Wale Adisa and Ronke Bello-formC": "Sat 26 Sept", "Chidi Obi and Ada Nnaji-formC": "Sat 19 Sept" });
   const { toast, toastNode } = useToast();
-  const list = items().filter((x) => !(x.kind === "formC" && sent[x.id] && daysBetween(TODAY, x.date) < 0));
+  const list = items(changed).filter((x) => !(x.kind === "formC" && sent[x.id] && daysBetween(TODAY, x.date) < 0));
 
   return (
     <section id="milestones" aria-labelledby="milestones-heading" className="mt-6 scroll-mt-6 rounded-card bg-surface p-5 shadow-card ring-1 ring-line/70 sm:p-6">

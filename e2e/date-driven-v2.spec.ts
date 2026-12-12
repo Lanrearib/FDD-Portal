@@ -107,11 +107,38 @@ test.describe("Update v2: wedding preparation screens", () => {
     await dialog.getByLabel("Why is it changing?").fill("The couple asked for a later date.");
     await dialog.getByRole("button", { name: "Change date and tell the couple" }).click();
     await expect(dialog).toBeHidden();
-    await expect(page.getByText("Changed today from Sat, 7 Nov 2026")).toBeVisible();
+    await expect(page.getByText(/Changed from Sat, 7 Nov 2026/)).toBeVisible();
     await expect(page.getByText("Saturday, 16 January 2027")).toBeVisible();
     // Work already done stays done.
     await expect(page.getByText("Sent Sat 26 Sept").first()).toBeVisible();
     await expect(page.getByText("Approved", { exact: true }).first()).toBeVisible();
     await expect(page.getByText("Attire is overdue")).toHaveCount(0);
+  });
+
+  test("a changed wedding date shows on the couple’s own pages, and stays after a reload", async ({ page }) => {
+    await page.goto("/staff/candidates/c15");
+    await page.getByRole("button", { name: "Change wedding date" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("New wedding date").fill("2027-01-16");
+    await dialog.getByLabel("Why is it changing?").fill("The couple asked for a later date.");
+    await dialog.getByRole("button", { name: "Change date and tell the couple" }).click();
+    await expect(dialog).toBeHidden();
+
+    // The counsellor's case keeps it after a reload.
+    await page.reload();
+    await expect(page.getByText("Saturday, 16 January 2027")).toBeVisible();
+
+    // Ronke sees the new date and the dates worked out from it.
+    await page.goto("/portal/as/ronke?next=/portal/wedding");
+    await expect(page.getByText(/16 January 2027/).first()).toBeVisible();
+    const announcements = page.locator("#announcements");
+    await expect(announcements.getByText("Sun 27 Dec").first()).toBeVisible();
+    await expect(announcements.getByText("Sun 10 Jan").first()).toBeVisible();
+    // Work already done stays done.
+    await expect(page.getByText(/Sat 26 Sept/).first()).toBeVisible();
+
+    await page.goto("/portal");
+    await expect(page.getByText("Your wedding date has changed")).toBeVisible();
+    await expect(page.getByText(/Due Sat 26 Dec/).first()).toBeVisible();
   });
 });

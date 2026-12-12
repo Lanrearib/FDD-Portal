@@ -1081,9 +1081,15 @@ const tobi: Persona = {
 /* ---------------- Ronke: wedding in three weeks, attire due ---------------- */
 
 const RONKE_WEDDING = "2026-11-07";
-const ronkeMilestones = weddingMilestones(RONKE_WEDDING);
+/** Form C went out for the original date; a later change of date doesn't undo it. */
+const RONKE_FORM_C_SENT = weddingMilestones(RONKE_WEDDING).formC;
 
-const ronke: Persona = {
+/** Ronke's portal, worked out from her wedding date, so a date the counsellor changes shows here too. */
+function makeRonke(wedding: string, change?: { from: string; reason: string }): Persona {
+  const ronkeMilestones = weddingMilestones(wedding);
+  const longDate = formatDay(wedding, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const attireLong = formatDay(ronkeMilestones.attire, { weekday: "long", day: "numeric", month: "long" });
+  const persona: Persona = {
   ...yemi,
   id: "ronke",
   name: "Ronke Bello",
@@ -1105,18 +1111,18 @@ const ronke: Persona = {
     response: done("You accepted Wale’s proposal on 2 Jul"),
     couple: done("Held together on 10 Jul"),
     nuclear: done("Wale’s letter was approved on 25 Jul"),
-    date: done("Saturday 7 November 2026, confirmed on the church calendar"),
+    date: done(change ? `${longDate}, confirmed (moved from ${change.from})` : `${longDate}, confirmed on the church calendar`),
     counselling: { state: "waiting", status: "In Progress", detail: "Session 5 of 5 on Wed 22 Oct" },
-    formC: done(`Sent ${formatDay(ronkeMilestones.formC)}`),
+    formC: done(`Sent ${formatDay(RONKE_FORM_C_SENT)}`),
     attire: { state: "action", status: "Under Review", detail: `1 of 3 approved; due ${formatDay(ronkeMilestones.attire)}` },
     announcements: { state: "waiting", status: "Scheduled", detail: `Starts Sunday ${formatDay(ronkeMilestones.announcementSundays[0], { day: "numeric", month: "short" })}` },
   }),
   decision: { outcome: "approved", when: "11 Jun" },
   form: { status: "submitted", submittedOn: "13 Jun" },
   nuclear: { heldOn: "Saturday 19 July", letter: "Approved" },
-  dateChoice: { status: "Confirmed", date: RONKE_WEDDING },
-  weddingDate: RONKE_WEDDING,
-  formC: { sentOn: formatDay(ronkeMilestones.formC) },
+  dateChoice: { status: "Confirmed", date: wedding },
+  weddingDate: wedding,
+  formC: { sentOn: formatDay(RONKE_FORM_C_SENT) },
   attire: [
     { item: "Bride’s gown", by: "sister", status: "Under Review", when: "Yesterday, 19:12" },
     { item: "Groom’s suit", by: "brother", status: "Approved", when: "13 Oct" },
@@ -1124,10 +1130,10 @@ const ronke: Persona = {
   ],
   next: {
     tone: "action",
-    status: "Due Sat 17 Oct",
+    status: `Due ${formatDay(ronkeMilestones.attire)}`,
     due: formatDay(ronkeMilestones.attire),
     title: "Upload the chief bridesmaid’s outfit video",
-    body: "Attire videos are due three weeks before your wedding, on Saturday 17 October. Your gown is with Sis. Ngozi Okafor and Wale’s suit is approved.",
+    body: `Attire videos are due three weeks before your wedding, on ${attireLong}. Your gown is with Sis. Ngozi Okafor and Wale’s suit is approved.`,
     primary: { label: "Upload the video", href: "/portal/wedding#attire", icon: "upload" },
     secondary: { label: "See your announcement dates", href: "/portal/wedding#announcements" },
     footnote: "Your announcement Sundays are fixed by your wedding date and don’t change if attire is late.",
@@ -1153,7 +1159,7 @@ const ronke: Persona = {
   updates: [
     { icon: "check", tone: "ok", title: "Groom’s suit approved", body: "Reviewed by Sis. Ngozi Okafor.", when: "Mon 13 Oct, 10:00" },
     { icon: "mail", tone: "info", title: "Wedding formalities notice", body: "Four Sundays to go. Your counsellor and Pastor have been told too.", when: "Sun 11 Oct, 08:00" },
-    { icon: "file", tone: "ok", title: "Form C sent", body: "For the Marriage Registry. Check your email.", when: `Sat ${formatDay(ronkeMilestones.formC, { day: "numeric", month: "short" })}, 09:00` },
+    { icon: "file", tone: "ok", title: "Form C sent", body: "For the Marriage Registry. Check your email.", when: `Sat ${formatDay(RONKE_FORM_C_SENT, { day: "numeric", month: "short" })}, 09:00` },
   ],
   messages: [
     { id: "m1", from: "counsellor", author: "Sis. Ngozi Okafor", body: "Form C is on its way to you both by email. Please take it to the Marriage Registry.", when: "26 Sep, 09:05" },
@@ -1163,6 +1169,23 @@ const ronke: Persona = {
   history: [],
   sessions: outline.map((x, i) => (i < 4 ? { ...x, status: "completed", note: "Signed off. Both attended." } : { ...x, status: "scheduled", when: "Wed 22 Oct, 17:00", where: "Video call" })),
 };
+  if (!change) return persona;
+  const sundays = ronkeMilestones.announcementSundays.map((d) => formatDay(d, { day: "numeric", month: "short" })).join(", ");
+  return {
+    ...persona,
+    updates: [{ icon: "calendar", tone: "info", title: "Your wedding date has changed", body: `Now ${longDate}, moved from ${change.from}. Every date on your Wedding page has moved with it.`, when: "Today" }, ...persona.updates],
+    messages: [
+      ...persona.messages,
+      { id: "m-date", from: "counsellor", author: "Sis. Ngozi Okafor", body: `Your wedding date has changed to ${longDate}. Form C stays sent, and anything already approved stays approved. Your new dates: attire videos by ${formatDay(ronkeMilestones.attire)}, and announcements on ${sundays}.`, when: "Today" },
+    ],
+    unread: persona.unread + 1,
+  };
+}
+
+const ronke = makeRonke(RONKE_WEDDING);
+
+/** Personas whose wedding date the counsellor can change in the demo, by proposal case. */
+export const rebuildForWeddingDate: Partial<Record<PersonaId, (wedding: string, change: { from: string; reason: string }) => Persona>> = { ronke: makeRonke };
 
 export const personas: Record<PersonaId, Persona> = { new: femi, funke, chiamaka, adaeze, tunde, daniel, zainab, yemi, seyi, tobi, kunle, ronke };
 export const personaIds = Object.keys(personas) as PersonaId[];

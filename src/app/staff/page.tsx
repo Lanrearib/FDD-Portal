@@ -11,11 +11,13 @@ import {
   MessageSquareWarning,
 } from "lucide-react";
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { ButtonLink } from "@/components/ui";
 import { CandidateTable } from "./candidate-table";
 import { candidates, metrics } from "./data";
+import { parseWeddingChanges, WEDDING_CHANGE_COOKIE } from "@/lib/wedding-change";
 import { MilestoneQueue } from "./milestone-queue";
 
 export const metadata: Metadata = { title: "Overview" };
@@ -254,7 +256,9 @@ function Aside() {
   );
 }
 
-export default function StaffOverview() {
+export default async function StaffOverview() {
+  const changes = parseWeddingChanges((await cookies()).get(WEDDING_CHANGE_COOKIE)?.value);
+  const changed = Object.fromEntries(Object.entries(changes).map(([ref, c]) => [ref, c.date]));
   return (
     <AppShell user={user} variant="staff" aside={<Aside />}>
       <div className="mx-auto max-w-[920px]">
@@ -305,7 +309,7 @@ export default function StaffOverview() {
           </ul>
         </section>
 
-        <MilestoneQueue />
+        <MilestoneQueue changed={changed} />
 
         <div className="mt-6">
           <CandidateTable rows={candidates} />

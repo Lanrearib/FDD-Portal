@@ -108,6 +108,8 @@ export type Panel =
       wedding: string;
       formCSent?: string;
       formalitiesStarted?: string;
+      /** Set when the counsellor has moved the wedding date (see wedding-change.ts). */
+      changedFrom?: string;
       attire: { item: "Bride’s gown" | "Groom’s suit" | "Chief bridesmaid’s outfit"; status: "Pending Submission" | "Submitted" | "Under Review" | "Approved" | "Correction Required"; when?: string }[];
     }
   | { kind: "otp_pending"; email: string; registered: string; codesSent: number }
@@ -788,4 +790,22 @@ records.push({
 
 export function findCase(id: string) {
   return records.find((r) => r.id === id);
+}
+
+/** Apply a wedding date the counsellor changed, so the case shows it after a reload. */
+export function withWeddingChange(record: CaseRecord, change: { date: string; from: string } | undefined): CaseRecord {
+  if (!change || record.panel?.kind !== "wedding") return record;
+  const m = weddingMilestones(change.date);
+  const short = formatDay(change.date, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  return {
+    ...record,
+    panel: { ...record.panel, wedding: change.date, changedFrom: change.from },
+    stages: record.stages.map((st) =>
+      st.key === "date" ? { ...st, detail: `${short}, confirmed (changed from ${change.from})` }
+      : st.key === "announcements" ? { ...st, detail: `First Sunday ${formatDay(m.announcementSundays[0])}` }
+      : st.key === "attire" ? { ...st, detail: `${st.detail?.split(";")[0] ?? ""}; due ${formatDay(m.attire)}` }
+      : st,
+    ),
+    proposalCase: record.proposalCase && { ...record.proposalCase, label: record.proposalCase.label.replace(/wedding .*$/, `wedding ${formatDay(change.date, { weekday: "short", day: "numeric", month: "short" })}`) },
+  };
 }

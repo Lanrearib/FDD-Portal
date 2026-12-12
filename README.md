@@ -78,7 +78,7 @@ Announcement dates depend on the wedding date only. Late attire is flagged, neve
 ```bash
 npm run typecheck   # TypeScript
 npm run lint        # ESLint
-npm test            # Playwright: 108 tests against a production build on port 3100
+npm test            # Playwright: 109 tests against a production build on port 3100
 ```
 
 The first `npm test` needs a browser: `npx playwright install chromium`. The date rules and church
@@ -132,7 +132,7 @@ The product owner answered these on 12 December 2026. The prototype already work
 | Reminder channel | Email, also shown in the portal |
 | Formalities notice and Worship reminders | Notices only; nobody marks them complete |
 | Worship reminder | Sent on both the Friday and the Saturday before the first announcement Sunday |
-| The wedding date changes after Form C or attire | The counsellor changes it on the wedding panel. The new date must pass the church-calendar checks; every milestone moves, the couple is told, and Form C sent and attire approved stay done |
+| The wedding date changes after Form C or attire | The counsellor changes it on the wedding panel. The new date must pass the church-calendar checks; every milestone moves on both the counsellor’s and the couple’s screens, the couple gets a message, and Form C sent and attire approved stay done. In the demo, try it with Wale (`/staff/candidates/c15`), then open Ronke’s portal (`/portal/as/ronke`); closing the browser resets it |
 
 ## Still open for the department
 

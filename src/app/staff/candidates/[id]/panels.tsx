@@ -27,6 +27,7 @@ import { Avatar, Button, Card, StatusPill, type Tone } from "@/components/ui";
 import { calendarDay, canConfirm } from "@/lib/church-calendar";
 import { announcementPlan, attireOverdue, formatDay, weddingMilestones } from "@/lib/milestones";
 import { pastorById } from "@/lib/reference";
+import { saveWeddingChange } from "@/lib/wedding-change";
 import type { CaseRecord, Panel, Session } from "./case-data";
 
 export interface Action {
@@ -1322,7 +1323,7 @@ function Wedding({ record, panel, act }: { record: CaseRecord; panel: Extract<Pa
   // A changed date moves every milestone; work already done stays done (decided 12 Dec 2026).
   const [wedding, setWedding] = useState(panel.wedding);
   const [changing, setChanging] = useState(false);
-  const [changedFrom, setChangedFrom] = useState<string | null>(null);
+  const [changedFrom, setChangedFrom] = useState<string | null>(panel.changedFrom ?? null);
   const m = weddingMilestones(wedding);
   const [attire, setAttire] = useState(panel.attire);
   const [returningIdx, setReturningIdx] = useState<number | null>(null);
@@ -1357,7 +1358,7 @@ function Wedding({ record, panel, act }: { record: CaseRecord; panel: Extract<Pa
         <p className="min-w-0 flex-1 text-[14px]">
           <span className="font-medium">{formatDay(wedding, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span>
           <span className="block text-[12.5px] text-muted">
-            {changedFrom ? `Changed today from ${changedFrom}. Every date below has moved with it.` : "Confirmed on the church calendar"}
+            {changedFrom ? `Changed from ${changedFrom}. Every date below has moved with it, and the couple sees the new dates.` : "Confirmed on the church calendar"}
           </span>
         </p>
         <Button size="sm" variant="secondary" onClick={() => setChanging(true)}>
@@ -1374,6 +1375,7 @@ function Wedding({ record, panel, act }: { record: CaseRecord; panel: Extract<Pa
           const now = formatDay(next, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
           const nm = weddingMilestones(next);
           setChangedFrom(was);
+          saveWeddingChange(panel.caseRef, { date: next, from: was, reason });
           setWedding(next);
           setChanging(false);
           act({
