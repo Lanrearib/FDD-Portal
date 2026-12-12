@@ -2,7 +2,9 @@ import clsx from "clsx";
 import {
   BellRing,
   CalendarClock,
+  ClipboardCheck,
   FileCheck2,
+  FileStack,
   IdCard,
   MapPin,
   MessageSquareWarning,
@@ -13,6 +15,7 @@ import { AppShell } from "@/components/app-shell";
 import { ButtonLink } from "@/components/ui";
 import { CandidateTable } from "./candidate-table";
 import { candidates, metrics } from "./data";
+import { MilestoneQueue } from "./milestone-queue";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -37,7 +40,7 @@ const attention: { group: string; items: Attention[] }[] = [
         id: "a1",
         href: "/staff/candidates/c4",
         icon: BellRing,
-        title: "Pastor's introduction outstanding",
+        title: "Pastor’s referral outstanding",
         who: "Emeka Nwosu",
         meta: "Pastor John Ojo, link sent 9 days ago, 2 reminders",
         action: "Send reminder",
@@ -46,15 +49,29 @@ const attention: { group: string; items: Attention[] }[] = [
     ],
   },
   {
-    group: "To review",
+    group: "Screening",
+    items: [
+      {
+        id: "a6",
+        href: "/staff/candidates/c1",
+        icon: ClipboardCheck,
+        title: "Decision after the initial meeting",
+        who: "Chiamaka Eze",
+        meta: "Met yesterday, in person",
+        action: "Record decision",
+      },
+    ],
+  },
+  {
+    group: "Documents to review",
     items: [
       {
         id: "a2",
-        href: "/staff/candidates/c1",
+        href: "/staff/candidates/c13",
         icon: IdCard,
-        title: "Identity document",
-        who: "Chiamaka Eze",
-        meta: "National ID card, uploaded 2 hours ago",
+        title: "Photo ID, with the full form",
+        who: "Sade Lawal",
+        meta: "National ID card, 2 hours ago",
         action: "Review",
       },
       {
@@ -66,6 +83,15 @@ const attention: { group: string; items: Attention[] }[] = [
         meta: "Re-uploaded 5 hours ago",
         action: "Review",
       },
+      {
+        id: "a7",
+        href: "/staff/documents",
+        icon: FileStack,
+        title: "2 more in the documents queue",
+        who: "Nuclear letter and an attire video",
+        meta: "Seyi Ogunleye, Ronke Bello",
+        action: "Open queue",
+      },
     ],
   },
   {
@@ -75,7 +101,7 @@ const attention: { group: string; items: Attention[] }[] = [
         id: "a4",
         href: "/staff/candidates/c3",
         icon: CalendarClock,
-        title: "Appointment request",
+        title: "Initial meeting request",
         who: "Funke Adebayo",
         meta: "3 preferred times, in person",
         action: "Confirm a time",
@@ -102,16 +128,16 @@ const upcoming = [
   {
     day: "Thu 16",
     time: "11:00",
-    title: "Counselling, session 2",
+    title: "Counselling, session 2 of 5",
     who: "Kunle Ajayi and Bisi Martins",
     where: "Ikeja Zone Family Office",
     icon: MapPin,
   },
   {
-    day: "Thu 23",
-    time: "10:00",
-    title: "First appointment",
-    who: "Tunde Bakare",
+    day: "Mon 20",
+    time: "09:00",
+    title: "Initial meeting",
+    who: "Kemi Adewale",
     where: "Ikeja Zone Family Office",
     icon: MapPin,
   },
@@ -234,7 +260,8 @@ export default function StaffOverview() {
           <div>
             <h1 className="t-h1">Good afternoon, {user.firstName}</h1>
             <p className="mt-2 max-w-[56ch] text-[15.5px] leading-relaxed text-ink-2">
-              Five items need you and one is overdue. Your next session is tomorrow at 11:00.
+              Seven items need you and one is overdue. Form C for Kunle and Bisi is due on 24 October, and your
+              next session is tomorrow at 11:00.
             </p>
           </div>
         </div>
@@ -267,6 +294,8 @@ export default function StaffOverview() {
             ))}
           </ul>
         </section>
+
+        <MilestoneQueue />
 
         <div className="mt-6">
           <CandidateTable rows={candidates} />

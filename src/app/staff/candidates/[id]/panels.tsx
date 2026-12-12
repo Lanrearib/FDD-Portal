@@ -11,7 +11,10 @@ import {
   FileText,
   Link2,
   Mail,
+  MessageCircleQuestion,
   RotateCcw,
+  ShieldX,
+  Video,
   Send,
   UserRoundCog,
 } from "lucide-react";
@@ -21,6 +24,7 @@ import type { StageView } from "@/components/journey-path";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/form";
 import { Modal } from "@/components/modal";
 import { Avatar, Button, Card, StatusPill, type Tone } from "@/components/ui";
+import { formatDay, weddingMilestones } from "@/lib/milestones";
 import { pastorById } from "@/lib/reference";
 import type { CaseRecord, Panel, Session } from "./case-data";
 
@@ -293,13 +297,13 @@ function IdentityReview({ record, panel, act }: { record: CaseRecord; panel: Ext
 
   if (done)
     return done.ok ? (
-      <Resolved tone="ok" icon={<Check className="size-5" strokeWidth={2.5} aria-hidden />} title="Identity verified" body={`${record.firstName} has been emailed. Their identity check is complete.`} />
+      <Resolved tone="ok" icon={<Check className="size-5" strokeWidth={2.5} aria-hidden />} title="Photo ID verified" body={`${record.firstName} has been emailed. Their registration form is complete and the parental consent letter is now open.`} />
     ) : (
       <Resolved tone="bad" icon={<RotateCcw className="size-5" aria-hidden />} title="Identity document returned" body={`${record.firstName} has been asked for a new upload. Reason recorded: ${done.reason?.toLowerCase()}.`} />
     );
 
   return (
-    <PanelCard status="Pending Counsellor Review" tone="action" meta={<>Uploaded <span className="font-semibold text-ink">{panel.uploaded}</span></>} title={`Verify ${record.firstName}’s identity`} intro="Compare the document with the profile. Your decision is recorded, and the document is visible only to counsellors.">
+    <PanelCard status="Photo ID to verify" tone="action" meta={<>Uploaded <span className="font-semibold text-ink">{panel.uploaded}</span></>} title={`Verify ${record.firstName}’s photo ID`} intro="Submitted with the full registration form. Compare the document with the profile. Your decision is recorded, and the document is visible only to counsellors.">
       <div className="mt-5 grid grid-cols-2 gap-4 sm:max-w-[420px]">
         {panel.files.map((f, i) => (
           <DocThumb key={f} kind="card" label={i === 0 ? "Front" : "Back"} />
@@ -352,16 +356,16 @@ function IdentityReview({ record, panel, act }: { record: CaseRecord; panel: Ext
                 log: "Verified identity document",
                 detail: `${panel.docType}.`,
                 toast: `Identity verified. ${record.firstName} has been emailed.`,
-                stages: [{ key: "identity", patch: { state: "done", status: "Completed", detail: `${panel.docType} verified today` } }],
-                // Validation needs every gate (FR-06): move to the next outstanding one.
-                validation: record.stages.find((st) => st.key === "pastor")?.state === "done"
-                  ? { label: "Validated", tone: "ok" }
-                  : { label: "Pastor Assessment Pending", tone: "wait" },
+                stages: [
+                  { key: "form", patch: { state: "done", status: "Completed", detail: `${panel.docType} verified today` } },
+                  { key: "consent", patch: { state: "action", status: "Awaiting Candidate", detail: "Consent letter now open to upload", lockReason: undefined } },
+                ],
+                validation: { label: "Validated", tone: "ok" },
               });
             }}
           >
             <Check className="size-4" strokeWidth={2.5} aria-hidden />
-            Verify identity
+            Verify photo ID
           </Button>
           <Button size="lg" variant="secondary" onClick={() => setReturning(true)}>
             <RotateCcw className="size-4" aria-hidden />
@@ -387,7 +391,7 @@ function IdentityReview({ record, panel, act }: { record: CaseRecord; panel: Ext
               detail: `Reason: ${reason.toLowerCase()}.`,
               toast: `Document returned. ${record.firstName} has been emailed.`,
               message,
-              stages: [{ key: "identity", patch: { state: "returned", status: "Returned for Correction", detail: `Returned today: ${reason.toLowerCase()}` } }],
+              stages: [{ key: "form", patch: { state: "returned", status: "Returned for Correction", detail: `Returned today: ${reason.toLowerCase()}` } }],
             });
           }}
         />
@@ -404,13 +408,13 @@ function ConsentReview({ record, panel, act }: { record: CaseRecord; panel: Extr
 
   if (done)
     return done.ok ? (
-      <Resolved tone="ok" icon={<Check className="size-5" strokeWidth={2.5} aria-hidden />} title="Consent letter accepted" body={`${record.firstName} has been emailed and can now formally share his intention with the sister.`} />
+      <Resolved tone="ok" icon={<Check className="size-5" strokeWidth={2.5} aria-hidden />} title="Consent letter accepted" body={record.journey === "Brother" ? `${record.firstName} has been emailed and can now formally share his intention with the sister.` : `${record.firstName} has been emailed. Her consent step is complete.`} />
     ) : (
       <Resolved tone="bad" icon={<RotateCcw className="size-5" aria-hidden />} title="Consent letter returned" body={`${record.firstName} has been emailed your message and asked for a new copy. Reason recorded: ${done.reason?.toLowerCase()}.`} />
     );
 
   return (
-    <PanelCard status="Pending Counsellor Review" tone="action" meta={<>Uploaded <span className="font-semibold text-ink">{panel.uploaded}</span></>} title={`Review consent letter, version ${panel.version}`} intro={`Check that it is signed by a parent or guardian, dated, and names ${record.firstName}. Accepting unlocks the next stage.`}>
+    <PanelCard status="Consent Under Review" tone="action" meta={<>Uploaded <span className="font-semibold text-ink">{panel.uploaded}</span></>} title={`Review consent letter, version ${panel.version}`} intro={`Check that it is signed by a parent or guardian, dated, and names ${record.firstName}. Accepting unlocks the next stage.`}>
       <div className="mt-5 grid grid-cols-[92px_minmax(0,1fr)] gap-4 sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-5">
         <DocThumb kind="letter" label="Open" />
         <div className="min-w-0 space-y-4">
@@ -451,7 +455,9 @@ function ConsentReview({ record, panel, act }: { record: CaseRecord; panel: Extr
                 toast: `Letter accepted. ${record.firstName} has been emailed.`,
                 stages: [
                   { key: "consent", patch: { state: "done", status: "Completed", detail: `Version ${panel.version} accepted today` } },
-                  { key: "intention", patch: { state: "waiting", status: "Awaiting Candidate", detail: `${record.firstName} can now share his intention` } },
+                  record.journey === "Brother"
+                    ? { key: "intention", patch: { state: "action", status: "Awaiting Candidate", detail: `${record.firstName} can now share his intention`, lockReason: undefined } }
+                    : { key: "response", patch: { state: "waiting", status: "Awaiting Proposal", detail: "Opens when a brother links his proposal", lockReason: undefined } },
                 ],
               });
             }}
@@ -506,7 +512,7 @@ function AppointmentRequest({ record, panel, act }: { record: CaseRecord; panel:
     return <Resolved tone="info" icon={<CalendarCheck className="size-5" aria-hidden />} title="Appointment confirmed" body={`${done}. ${record.firstName} has been emailed the details and can add it to their calendar.`} />;
 
   return (
-    <PanelCard status="Appointment Requested" tone="action" meta={<>Requested <span className="font-semibold text-ink">{panel.requested}</span></>} title={`Confirm ${record.firstName}’s first appointment`} intro="None of your open times suited them, so they’ve sent preferred times. Pick one and set the exact time.">
+    <PanelCard status="Appointment Requested" tone="action" meta={<>Requested <span className="font-semibold text-ink">{panel.requested}</span></>} title={`Confirm ${record.firstName}’s initial counsellor meeting`} intro="None of your open times suited them, so they’ve sent preferred times. Pick one and set the exact time.">
       {panel.note && (
         <figure className="mt-5 rounded-[14px] bg-sunken/70 p-3.5">
           <blockquote className="text-[14px] leading-relaxed">“{panel.note}”</blockquote>
@@ -563,10 +569,10 @@ function AppointmentRequest({ record, panel, act }: { record: CaseRecord; panel:
             const when = `${panel.preferred[choice!].date} at ${time}, ${mode.toLowerCase()}`;
             setDone(`Booked for ${when}`);
             act({
-              log: "Confirmed first appointment",
+              log: "Confirmed the initial counsellor meeting",
               detail: `${when}.`,
               toast: `Appointment confirmed. ${record.firstName} has been emailed.`,
-              stages: [{ key: "appointment", patch: { state: "waiting", status: "Appointment Scheduled", detail: `${panel.preferred[choice!].date}, ${time}` } }],
+              stages: [{ key: "meeting", patch: { state: "waiting", status: "Appointment Scheduled", detail: `${panel.preferred[choice!].date}, ${time}` } }],
             });
           }}
         >
@@ -588,7 +594,7 @@ function ReissueModal({ open, onClose, pastor, onConfirm }: { open: boolean; onC
     <Modal
       open={open}
       onClose={onClose}
-      title="Send a new introduction link"
+      title="Send a new referral link"
       description={`The current link stops working straight away, and ${pastor} gets a new one that lasts 14 days.`}
       footer={
         <>
@@ -635,7 +641,7 @@ export function ReassignPastorModal({
       onClose={onClose}
       size="lg"
       title="Reassign the Pastor"
-      description={`${current} stays on the record. The new Pastor gets a fresh introduction link, and the old link stops working.`}
+      description={`${current} stays on the record. The new Pastor gets a fresh referral link, and the old link stops working.`}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
@@ -674,7 +680,7 @@ function PastorPending({ record, panel, act }: { record: CaseRecord; panel: Extr
   ]);
 
   return (
-    <PanelCard status={`Overdue by ${panel.overdueDays} days`} tone="bad" meta={<>Link expires <span className="font-semibold text-ink">{panel.expires}</span></>} title={`Waiting for ${pastor}`} intro={`${record.firstName} can’t be validated until their Pastor’s introduction is in. You can remind the Pastor, send a fresh link, or reassign to another Pastor.`}>
+    <PanelCard status={`Overdue by ${panel.overdueDays} days`} tone="bad" meta={<>Link expires <span className="font-semibold text-ink">{panel.expires}</span></>} title={`Waiting for ${pastor}`} intro={`${record.firstName} can’t book their initial counsellor meeting until their Pastor’s referral is in. You can remind the Pastor, send a fresh link, or reassign to another Pastor.`}>
       <ol className="mt-5 space-y-3">
         {events.map((e, i) => {
           const Icon = e.icon;
@@ -709,7 +715,7 @@ function PastorPending({ record, panel, act }: { record: CaseRecord; panel: Extr
         open={modal === "remind"}
         onClose={() => setModal(null)}
         recipient={pastor}
-        task={`complete your introduction of ${record.name}`}
+        task={`complete your referral of ${record.name}`}
         count={{ sent: reminders, max: 3 }}
         onSend={(note) => {
           setModal(null);
@@ -726,7 +732,7 @@ function PastorPending({ record, panel, act }: { record: CaseRecord; panel: Extr
           setModal(null);
           setEvents((ev) => [...ev, { label: "Old link cancelled, new link sent", when: "Just now", icon: Link2 }]);
           act({
-            log: `Sent a new introduction link to ${pastor}`,
+            log: `Sent a new referral link to ${pastor}`,
             detail: `Reason: ${reason.toLowerCase()}. Previous link cancelled.`,
             toast: `New link sent to ${pastor}.`,
             stages: [{ key: "pastor", patch: { detail: "New link sent today" } }],
@@ -763,12 +769,12 @@ function PastorUnconfirmed({ record, panel, act }: { record: CaseRecord; panel: 
   const [done, setDone] = useState<null | { kind: "reassigned"; name: string } | { kind: "declined" }>(null);
 
   if (done?.kind === "reassigned")
-    return <Resolved tone="wait" icon={<UserRoundCog className="size-5" aria-hidden />} title={`Introduction link sent to ${done.name}`} body={`${record.firstName} stays pending until ${done.name} responds. ${panel.pastor}’s answers stay on the record.`} />;
+    return <Resolved tone="wait" icon={<UserRoundCog className="size-5" aria-hidden />} title={`Referral link sent to ${done.name}`} body={`${record.firstName} stays pending until ${done.name} responds. ${panel.pastor}’s answers stay on the record.`} />;
   if (done?.kind === "declined")
     return <Resolved tone="bad" icon={<RotateCcw className="size-5" aria-hidden />} title="Pastoral review recorded as declined" body={`${record.firstName} isn’t validated and has been told to contact the department office. You can reopen this later with a reason.`} />;
 
   return (
-    <PanelCard status="Further Information Required" tone="bad" meta={<>Submitted <span className="font-semibold text-ink">{panel.submitted}</span></>} title={`${panel.pastor} couldn’t confirm ${record.firstName}`} intro={`${record.firstName} can’t be validated on this introduction. Decide how to follow up.`}>
+    <PanelCard status="Further Information Required" tone="bad" meta={<>Submitted <span className="font-semibold text-ink">{panel.submitted}</span></>} title={`${panel.pastor} couldn’t confirm ${record.firstName}`} intro={`${record.firstName} can’t move on to the initial meeting on this referral. Decide how to follow up.`}>
       {panel.standingInFor && (
         <p className="mt-5 rounded-[14px] bg-wait-soft/70 p-3.5 text-[13.5px] leading-relaxed text-ink-2">
           {panel.pastor} is the Zonal Pastor, standing in for {panel.standingInFor.name}. Reason {record.firstName} gave:{" "}
@@ -808,11 +814,11 @@ function PastorUnconfirmed({ record, panel, act }: { record: CaseRecord; panel: 
           setModal(null);
           setDone({ kind: "reassigned", name });
           act({
-            log: `Asked ${name} for an introduction`,
+            log: `Asked ${name} for a referral`,
             detail: `After ${panel.pastor} was unable to confirm. Reason: ${why}`,
             toast: `Link sent to ${name}.`,
-            stages: [{ key: "pastor", patch: { state: "waiting", status: "Pending Pastor", detail: `Link sent to ${name} today` } }],
-            validation: { label: "Pastor Assessment Pending", tone: "wait" },
+            stages: [{ key: "pastor", patch: { state: "waiting", status: "Awaiting Pastor", detail: `Link sent to ${name} today` } }],
+            validation: { label: "Awaiting Pastor", tone: "wait" },
           });
         }}
       />
@@ -1078,6 +1084,302 @@ function Waiting({ record, panel, act }: { record: CaseRecord; panel: Extract<Pa
   );
 }
 
+/* ---------- Initial screening (Update v2 §2.1 step 3, §3) ---------- */
+
+type Outcome = "approved" | "further" | "not_approved";
+const outcomes: { key: Outcome; label: string; hint: string; tone: Tone }[] = [
+  { key: "approved", label: "Approve to Proceed", hint: "Opens the full registration form.", tone: "ok" },
+  { key: "further", label: "Further Discussion Required", hint: "Keeps the case open. Book another meeting.", tone: "wait" },
+  { key: "not_approved", label: "Not Approved to Proceed", hint: "Closes this route. The candidate is told kindly.", tone: "bad" },
+];
+
+function Screening({ record, panel, act }: { record: CaseRecord; panel: Extract<Panel, { kind: "screening" }>; act: Act }) {
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [note, setNote] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<Outcome | null>(null);
+  const groupId = useId();
+
+  if (done) {
+    const o = outcomes.find((x) => x.key === done)!;
+    const body = {
+      approved: `${record.firstName} has been emailed and the full registration form is now open in their portal.`,
+      further: `${record.firstName} has been told you’d like to talk further. Book a follow-up meeting from Appointments.`,
+      not_approved: `${record.firstName} has been told this route isn’t open for now, with your contact details for any questions.`,
+    }[done];
+    const Icon = done === "approved" ? Check : done === "further" ? MessageCircleQuestion : ShieldX;
+    return <Resolved tone={done === "approved" ? "ok" : done === "further" ? "wait" : "bad"} icon={<Icon className="size-5" aria-hidden />} title={`Recorded: ${o.label}`} body={body} />;
+  }
+
+  return (
+    <PanelCard
+      status="Awaiting Counsellor Decision"
+      tone="action"
+      meta={<>Meeting held <span className="font-semibold text-ink">{panel.meeting}</span></>}
+      title={`Your decision after meeting ${record.firstName}`}
+      intro="The full registration form only opens once you approve. A note is optional and stays on the case record."
+    >
+      <dl className="mt-5 grid gap-4 sm:grid-cols-2">
+        <div>
+          <dt className="text-[12.5px] text-muted">Initial meeting</dt>
+          <dd className="mt-0.5 text-[14px]">{panel.meeting}<span className="block text-[13px] text-muted">{panel.mode}</span></dd>
+        </div>
+        <div>
+          <dt className="text-[12.5px] text-muted">Referred by</dt>
+          <dd className="mt-0.5 text-[14px]">{record.pastor}</dd>
+        </div>
+      </dl>
+      {panel.pastorNote && (
+        <figure className="mt-4 rounded-[14px] bg-sunken/70 p-3.5">
+          <blockquote className="text-[14px] leading-relaxed">“{panel.pastorNote}”</blockquote>
+          <figcaption className="mt-2 text-[12.5px] text-muted">{record.pastor}, with the referral</figcaption>
+        </figure>
+      )}
+      <p id={groupId} className="mt-6 text-[14px] font-medium">Decision</p>
+      <div role="radiogroup" aria-labelledby={groupId} className="mt-2 grid gap-2 sm:grid-cols-3">
+        {outcomes.map((o) => (
+          <button
+            key={o.key}
+            type="button"
+            role="radio"
+            aria-checked={outcome === o.key}
+            onClick={() => {
+              setOutcome(o.key);
+              setError(null);
+            }}
+            className={clsx(
+              "rounded-[14px] p-3.5 text-left ring-1 transition-colors",
+              outcome === o.key ? "bg-ink text-white ring-ink" : "bg-surface ring-line-strong hover:bg-sunken",
+            )}
+          >
+            <span className="block text-[14px] font-semibold">{o.label}</span>
+            <span className={clsx("mt-1 block text-[12.5px] leading-snug", outcome === o.key ? "text-white/75" : "text-muted")}>{o.hint}</span>
+          </button>
+        ))}
+      </div>
+      <div className="mt-5">
+        <Field label="Note (optional)" hint="Only counsellors and central staff see it.">
+          <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Anything worth remembering from the meeting." />
+        </Field>
+      </div>
+      {error && (
+        <p role="alert" className="mt-3 text-[13px] font-medium text-bad">
+          {error}
+        </p>
+      )}
+      <div className="mt-6">
+        <Button
+          size="lg"
+          onClick={() => {
+            if (!outcome) return setError("Choose a decision.");
+            const o = outcomes.find((x) => x.key === outcome)!;
+            setDone(outcome);
+            act({
+              log: `Recorded screening decision: ${o.label}`,
+              detail: note.trim() ? `Note: “${note.trim()}”` : undefined,
+              toast: `${o.label}. ${record.firstName} has been emailed.`,
+              validation: { label: o.label, tone: o.tone },
+              stages:
+                outcome === "approved"
+                  ? [
+                      { key: "decision", patch: { state: "done", status: "Completed", detail: "Approved today" } },
+                      { key: "form", patch: { state: "action", status: "Form Available", detail: "Opened today", lockReason: undefined } },
+                    ]
+                  : [{ key: "decision", patch: { state: outcome === "further" ? "waiting" : "returned", status: o.label, detail: "Recorded today" } }],
+            });
+          }}
+        >
+          <Check className="size-4" strokeWidth={2.5} aria-hidden />
+          Record decision
+        </Button>
+      </div>
+    </PanelCard>
+  );
+}
+
+/* ---------- Nuclear introduction letter (Update v2 §2.1 step 10, §3) ---------- */
+
+function NuclearLetter({ record, panel, act }: { record: CaseRecord; panel: Extract<Panel, { kind: "nuclear_letter" }>; act: Act }) {
+  const [returning, setReturning] = useState(false);
+  const [done, setDone] = useState<null | { ok: boolean; reason?: string }>(null);
+
+  if (done)
+    return done.ok ? (
+      <Resolved tone="ok" icon={<Check className="size-5" strokeWidth={2.5} aria-hidden />} title="Letter approved" body={`${record.firstName} and ${panel.partner} have been emailed. They can now choose a wedding date from the church calendar.`} />
+    ) : (
+      <Resolved tone="bad" icon={<RotateCcw className="size-5" aria-hidden />} title="Letter returned for correction" body={`${record.firstName} has been emailed your comment and asked for a new version. Reason recorded: ${done.reason?.toLowerCase()}.`} />
+    );
+
+  return (
+    <PanelCard status="Under Review" tone="action" meta={<>Uploaded <span className="font-semibold text-ink">{panel.uploaded}</span></>} title={`Review ${record.firstName}’s nuclear-introduction letter`} intro={`The brother’s letter to you, sent after the nuclear introduction with ${panel.partner}’s family. Approving it opens wedding date selection.`}>
+      <div className="mt-5 grid grid-cols-[92px_minmax(0,1fr)] gap-4 sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-5">
+        <DocThumb kind="letter" label="Open" />
+        <div className="min-w-0 space-y-4">
+          <div className="flex items-start gap-3">
+            <FileText className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />
+            <div className="min-w-0 text-[13.5px]">
+              <p className="truncate font-medium">{panel.fileName}</p>
+              <p className="text-muted">{panel.fileSize}, version {panel.version}</p>
+            </div>
+          </div>
+          {panel.candidateNote && (
+            <figure className="rounded-[14px] bg-sunken/70 p-3.5">
+              <blockquote className="text-[14px] leading-relaxed">“{panel.candidateNote}”</blockquote>
+              <figcaption className="mt-2 flex items-center gap-2 text-[12.5px] text-muted">
+                <Avatar name={record.name} size={22} />
+                {record.name}, with the upload
+              </figcaption>
+            </figure>
+          )}
+        </div>
+      </div>
+      {!returning ? (
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button
+            size="lg"
+            onClick={() => {
+              setDone({ ok: true });
+              act({
+                log: `Approved nuclear-introduction letter, version ${panel.version}`,
+                toast: `Letter approved. ${record.firstName} and ${panel.partner} have been emailed.`,
+                stages: [
+                  { key: "nuclear", patch: { state: "done", status: "Completed", detail: "Letter approved today" } },
+                  { key: "date", patch: { state: "action", status: "Choose a Date", detail: "From the church calendar", lockReason: undefined } },
+                ],
+              });
+            }}
+          >
+            <Check className="size-4" strokeWidth={2.5} aria-hidden />
+            Approve letter
+          </Button>
+          <Button size="lg" variant="secondary" onClick={() => setReturning(true)}>
+            <RotateCcw className="size-4" aria-hidden />
+            Return for correction
+          </Button>
+        </div>
+      ) : (
+        <ReturnForm
+          firstName={record.firstName}
+          submitLabel="Return letter"
+          onCancel={() => setReturning(false)}
+          reasons={[
+            { label: "Details missing", message: "Please add the date and who attended the nuclear introduction." },
+            { label: "Not signed", message: "Please sign the letter before uploading it again." },
+            { label: "Hard to read", message: "Parts of the letter are hard to read. Please upload a clearer copy." },
+            { label: "Something else", message: "" },
+          ]}
+          onSubmit={(reason, message) => {
+            setDone({ ok: false, reason });
+            act({
+              log: `Returned nuclear-introduction letter, version ${panel.version}`,
+              detail: `Reason: ${reason.toLowerCase()}.`,
+              toast: `Letter returned. ${record.firstName} has been emailed.`,
+              message,
+              stages: [{ key: "nuclear", patch: { state: "returned", status: "Returned for Correction", detail: `Returned today: ${reason.toLowerCase()}` } }],
+            });
+          }}
+        />
+      )}
+    </PanelCard>
+  );
+}
+
+/* ---------- Wedding milestones (Update v2 §5) ---------- */
+
+const attireTone: Record<Extract<Panel, { kind: "wedding" }>["attire"][number]["status"], Tone> = {
+  "Pending Submission": "neutral",
+  Submitted: "wait",
+  "Under Review": "action",
+  Approved: "ok",
+  "Correction Required": "bad",
+};
+
+function Wedding({ record, panel, act }: { record: CaseRecord; panel: Extract<Panel, { kind: "wedding" }>; act: Act }) {
+  const m = weddingMilestones(panel.wedding);
+  const [attire, setAttire] = useState(panel.attire);
+  const [returningIdx, setReturningIdx] = useState<number | null>(null);
+  const day = (d: string) => formatDay(d, { weekday: "short", day: "numeric", month: "short" });
+  const schedule = [
+    { label: "Form C (Marriage Registry) sent", when: day(m.formC), done: Boolean(panel.formCSent) },
+    { label: "Wedding formalities notice", when: day(m.formalitiesNotice), done: Boolean(panel.formalitiesStarted) },
+    { label: "Attire videos due", when: day(m.attire), done: attire.every((a) => a.status === "Approved") },
+    ...m.announcementSundays.map((d, i) => ({ label: `Announcement ${i + 1} of 3`, when: day(d), done: false })),
+    { label: "Worship reminders", when: m.worshipReminders.map(day).join(" and "), done: false },
+  ];
+
+  return (
+    <PanelCard
+      status="Wedding preparation"
+      tone="info"
+      meta={<>Wedding <span className="font-semibold text-ink">{formatDay(panel.wedding, { weekday: "long", day: "numeric", month: "long" })}</span></>}
+      title={`${record.firstName} and ${panel.partner}: attire and milestones`}
+      intro="Dates come from the confirmed wedding date. Late attire is flagged here but never moves the announcements."
+    >
+      <h3 className="mt-6 text-[14px] font-semibold">Attire videos</h3>
+      <ul className="mt-2 divide-y divide-line/80 rounded-[14px] ring-1 ring-line">
+        {attire.map((a, i) => (
+          <li key={a.item} className="p-3.5">
+            <div className="flex flex-wrap items-center gap-3">
+              <Video className="size-4 shrink-0 text-muted" aria-hidden />
+              <div className="min-w-0 flex-1">
+                <p className="text-[14px] font-medium">{a.item}</p>
+                <p className="text-[12.5px] text-muted">{a.when ? `Uploaded ${a.when}` : `Due ${day(m.attire)}`}</p>
+              </div>
+              <StatusPill tone={attireTone[a.status]}>{a.status}</StatusPill>
+              {(a.status === "Under Review" || a.status === "Submitted") && returningIdx !== i && (
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setAttire((x) => x.map((y, j) => (j === i ? { ...y, status: "Approved" } : y)));
+                      act({ log: `Approved attire video: ${a.item.toLowerCase()}`, toast: `${a.item} approved. The couple has been emailed.` });
+                    }}
+                  >
+                    Approve
+                  </Button>
+                  <Button size="sm" variant="secondary" onClick={() => setReturningIdx(i)}>
+                    Request correction
+                  </Button>
+                </div>
+              )}
+            </div>
+            {returningIdx === i && (
+              <ReturnForm
+                firstName={record.firstName}
+                submitLabel="Send correction"
+                onCancel={() => setReturningIdx(null)}
+                reasons={[
+                  { label: "Neckline or length", message: "The outfit needs a small change to meet the church’s dress guidance. Please see the notes and send a new video." },
+                  { label: "Video unclear", message: "The video is hard to see. Please film it again in good light, front and back." },
+                  { label: "Something else", message: "" },
+                ]}
+                onSubmit={(reason, message) => {
+                  setReturningIdx(null);
+                  setAttire((x) => x.map((y, j) => (j === i ? { ...y, status: "Correction Required" } : y)));
+                  act({ log: `Requested a correction to ${a.item.toLowerCase()}`, detail: `Reason: ${reason.toLowerCase()}.`, toast: `Correction sent to ${record.firstName} and ${panel.partner}.`, message });
+                }}
+              />
+            )}
+          </li>
+        ))}
+      </ul>
+
+      <h3 className="mt-6 text-[14px] font-semibold">Milestone dates</h3>
+      <ol className="mt-2 space-y-2">
+        {schedule.map((x) => (
+          <li key={x.label} className="flex items-center gap-3 text-[13.5px]">
+            <span className={clsx("flex size-5 shrink-0 items-center justify-center rounded-full", x.done ? "bg-ok-soft text-ok" : "bg-sunken text-muted")}>
+              {x.done ? <Check className="size-3" strokeWidth={3} aria-hidden /> : <Clock className="size-3" aria-hidden />}
+            </span>
+            <span className="flex-1">{x.label}</span>
+            <span className="text-muted tabular-nums">{x.when}</span>
+          </li>
+        ))}
+      </ol>
+    </PanelCard>
+  );
+}
+
 export function DecisionPanel({ record, act }: { record: CaseRecord; act: Act }) {
   const p = record.panel;
   switch (p.kind) {
@@ -1097,6 +1399,12 @@ export function DecisionPanel({ record, act }: { record: CaseRecord; act: Act })
       return <OtpPending record={record} panel={p} act={act} />;
     case "waiting":
       return <Waiting record={record} panel={p} act={act} />;
+    case "screening":
+      return <Screening record={record} panel={p} act={act} />;
+    case "nuclear_letter":
+      return <NuclearLetter record={record} panel={p} act={act} />;
+    case "wedding":
+      return <Wedding record={record} panel={p} act={act} />;
   }
 }
 

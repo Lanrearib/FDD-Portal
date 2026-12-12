@@ -39,7 +39,7 @@ const initial: Conversation[] = [
     id: "c3",
     name: "Funke Adebayo",
     caseId: "c3",
-    stage: "First appointment",
+    stage: "Initial counsellor meeting",
     unread: 1,
     messages: [{ id: "1", from: "candidate", body: "None of the open times work for me, so I’ve sent my preferred times. Thank you.", when: "Yesterday, 18:21" }],
   },
@@ -66,9 +66,9 @@ const initial: Conversation[] = [
     id: "c12",
     name: "Femi Adeola",
     caseId: "c12",
-    stage: "Verify identity",
+    stage: "Pastor referral",
     unread: 0,
-    messages: [{ id: "1", from: "staff", body: "Welcome, Femi. Start by verifying your identity, and write to me here if anything is unclear.", when: "Today, 10:20" }],
+    messages: [{ id: "1", from: "staff", body: "Welcome, Femi. Your first step is your Pastor’s referral. Write to me here if anything is unclear.", when: "Today, 10:20" }],
   },
 ];
 

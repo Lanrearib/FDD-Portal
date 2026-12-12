@@ -1,0 +1,97 @@
+"use client";
+
+import clsx from "clsx";
+import { Check, FileOutput, Megaphone, Shirt } from "lucide-react";
+import { useState } from "react";
+import { useToast } from "@/components/toast";
+import { Button, ButtonLink, StatusPill } from "@/components/ui";
+import { daysBetween, formatDay, weddingMilestones } from "@/lib/milestones";
+
+/* Update v2 §4.4 and §5: date-driven milestones for every couple with a confirmed wedding date. */
+const TODAY = "2026-10-15";
+const couples = [
+  { names: "Kunle Ajayi and Bisi Martins", wedding: "2026-12-05", href: "/staff/candidates/c7", attire: "0 of 3 videos in" },
+  { names: "Wale Adisa and Ronke Bello", wedding: "2026-11-07", href: "/staff/candidates/c15", attire: "1 of 3 approved, 1 to review" },
+];
+
+type Item = { id: string; kind: "formC" | "attire" | "announcement"; title: string; who: string; date: string; href: string; note?: string };
+
+function items(): Item[] {
+  const out: Item[] = [];
+  for (const c of couples) {
+    const m = weddingMilestones(c.wedding);
+    out.push({ id: `${c.names}-formC`, kind: "formC", title: "Send Form C (Marriage Registry)", who: c.names, date: m.formC, href: c.href });
+    out.push({ id: `${c.names}-attire`, kind: "attire", title: "Attire videos due", who: c.names, date: m.attire, href: c.href, note: c.attire });
+    m.announcementSundays.forEach((d, i) =>
+      out.push({ id: `${c.names}-a${i}`, kind: "announcement", title: `Announcement ${i + 1} of 3`, who: c.names, date: d, href: c.href, note: "Added to the Sunday notices automatically" }),
+    );
+  }
+  // Show the next two weeks, plus anything already overdue that isn't done.
+  return out.filter((x) => daysBetween(TODAY, x.date) <= 14 && daysBetween(TODAY, x.date) >= (x.kind === "formC" ? -60 : 0)).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+const icons = { formC: FileOutput, attire: Shirt, announcement: Megaphone };
+
+export function MilestoneQueue() {
+  const [sent, setSent] = useState<Record<string, boolean>>({ "Wale Adisa and Ronke Bello-formC": true });
+  const { toast, toastNode } = useToast();
+  const list = items().filter((x) => !(x.kind === "formC" && sent[x.id] && daysBetween(TODAY, x.date) < 0));
+
+  return (
+    <section id="milestones" aria-labelledby="milestones-heading" className="mt-6 scroll-mt-6 rounded-card bg-surface p-5 shadow-card ring-1 ring-line/70 sm:p-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="milestones-heading" className="t-h2">
+          Wedding milestones, next two weeks
+        </h2>
+        <p className="text-[12.5px] text-muted">Dates come from each couple’s confirmed wedding date</p>
+      </div>
+      <ul className="mt-4 divide-y divide-line/80">
+        {list.map((x) => {
+          const Icon = icons[x.kind];
+          const days = daysBetween(TODAY, x.date);
+          const isSent = sent[x.id];
+          return (
+            <li key={x.id} className="flex flex-wrap items-center gap-3 py-3">
+              <span className="w-[92px] shrink-0 tabular-nums">
+                <span className="block text-[12.5px] text-muted">{formatDay(x.date, { weekday: "short" })}</span>
+                <span className="block text-[14px] font-semibold">{formatDay(x.date, { day: "numeric", month: "short" })}</span>
+              </span>
+              <span className={clsx("flex size-8 shrink-0 items-center justify-center rounded-full", x.kind === "formC" && !isSent ? "bg-peach-soft text-ink" : "bg-sunken text-ink-2")}>
+                <Icon className="size-4" aria-hidden />
+              </span>
+              <div className="min-w-[180px] flex-1">
+                <p className="text-[14px] font-medium">{x.title}</p>
+                <p className="text-[13px] text-ink-2">{x.who}</p>
+                {x.note && <p className="text-[12.5px] text-muted">{x.note}</p>}
+              </div>
+              {x.kind === "formC" ? (
+                isSent ? (
+                  <StatusPill tone="ok">Sent</StatusPill>
+                ) : (
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setSent((s) => ({ ...s, [x.id]: true }));
+                      toast(`Form C sent to ${x.who}.`);
+                    }}
+                  >
+                    <Check className="size-4" strokeWidth={2.5} aria-hidden />
+                    Send Form C
+                  </Button>
+                )
+              ) : (
+                <>
+                  <StatusPill tone={x.kind === "attire" ? "action" : "info"}>{days === 0 ? "Today" : `In ${days} day${days === 1 ? "" : "s"}`}</StatusPill>
+                  <ButtonLink href={x.href} size="sm" variant="secondary">
+                    Open
+                  </ButtonLink>
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {toastNode}
+    </section>
+  );
+}

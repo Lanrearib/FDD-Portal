@@ -11,11 +11,18 @@ import { Avatar, Button, ButtonLink, Card, StatusPill } from "@/components/ui";
 type Mode = "In person" | "Video call" | "Phone call";
 const modeIcon: Record<Mode, typeof MapPin> = { "In person": MapPin, "Video call": Video, "Phone call": Phone };
 
+/** The three appointment types in Update v2 §4.3. */
+type Kind = "Initial meeting" | "Couple appointment" | "Counselling";
+const kinds: Kind[] = ["Initial meeting", "Couple appointment", "Counselling"];
+
 interface Booking {
   id: string;
   day: string;
   time: string;
-  kind: string;
+  kind: Kind;
+  detail?: string;
+  /** Couple appointments: each candidate books their own place. */
+  booked?: { name: string; done: boolean }[];
   who: string[];
   mode: Mode;
   caseHref: string;
@@ -31,16 +38,17 @@ interface Slot {
 }
 
 const initialBookings: Booking[] = [
-  { id: "b1", day: "Thursday 16 October", time: "11:00 to 12:15", kind: "Counselling, session 2", who: ["Kunle Ajayi", "Bisi Martins"], mode: "In person", caseHref: "/staff/cases/pc-0102", status: "Scheduled" },
-  { id: "b2", day: "Thursday 23 October", time: "10:00 to 10:45", kind: "First appointment", who: ["Tunde Bakare"], mode: "In person", caseHref: "/staff/candidates/c5", status: "Scheduled" },
+  { id: "b1", day: "Thursday 16 October", time: "11:00 to 12:15", kind: "Counselling", detail: "Session 2 of 5", who: ["Kunle Ajayi", "Bisi Martins"], mode: "In person", caseHref: "/staff/cases/pc-0102", status: "Scheduled" },
+  { id: "b4", day: "Monday 20 October", time: "09:00 to 09:45", kind: "Initial meeting", who: ["Kemi Adewale"], mode: "In person", caseHref: "/staff/candidates", status: "Scheduled" },
+  { id: "b3", day: "Wednesday 22 October", time: "17:00 to 18:15", kind: "Counselling", detail: "Session 5 of 5", who: ["Wale Adisa", "Ronke Bello"], mode: "Video call", caseHref: "/staff/candidates/c15", status: "Scheduled" },
+  { id: "b2", day: "Friday 24 October", time: "15:00 to 16:00", kind: "Couple appointment", who: ["Dayo Fashola", "Yemi Coker"], booked: [{ name: "Dayo", done: true }, { name: "Yemi", done: false }], mode: "In person", caseHref: "/staff/cases", status: "Scheduled" },
 ];
 
 const initialSlots: Slot[] = [
-  { id: "s1", day: "Mon 20 Oct", time: "09:00", mode: "In person" },
   { id: "s2", day: "Mon 20 Oct", time: "10:00", mode: "In person" },
   { id: "s3", day: "Tue 21 Oct", time: "14:00", mode: "Video call" },
   { id: "s4", day: "Wed 22 Oct", time: "11:00", mode: "In person" },
-  { id: "s9", day: "Thu 23 Oct", time: "10:00", mode: "In person", bookedBy: "Tunde Bakare" },
+  { id: "s9", day: "Mon 20 Oct", time: "09:00", mode: "In person", bookedBy: "Kemi Adewale" },
   { id: "s5", day: "Fri 24 Oct", time: "15:00", mode: "Phone call" },
   { id: "s6", day: "Mon 27 Oct", time: "09:30", mode: "In person" },
   { id: "s7", day: "Tue 28 Oct", time: "16:00", mode: "Video call" },
@@ -59,6 +67,7 @@ export function AppointmentsView() {
   const [draft, setDraft] = useState({ date: "", time: "09:00", mode: "In person" as Mode });
   const [error, setError] = useState<string | null>(null);
   const { toast, toastNode } = useToast();
+  const [kind, setKind] = useState<Kind | "all">("all");
 
   const tabs: { key: Tab; label: string; count: number }[] = [
     { key: "requests", label: "Requests", count: 1 },
@@ -71,8 +80,8 @@ export function AppointmentsView() {
     <div className="mx-auto max-w-[1000px]">
       <h1 className="t-h1">Appointments</h1>
       <p className="mt-2 max-w-[62ch] text-[15.5px] leading-relaxed text-ink-2">
-        First appointments and counselling sessions for Ikeja Zone. Candidates book your open times themselves, or send
-        preferred times for you to confirm.
+        Initial meetings, couple appointments and counselling sessions for Ikeja Zone. Candidates book your open times
+        themselves, or send preferred times for you to confirm. For a couple appointment, each of them books their place.
       </p>
 
       <div role="tablist" aria-label="Appointments" className="mt-8 flex gap-6 overflow-x-auto border-b border-line">
@@ -100,7 +109,7 @@ export function AppointmentsView() {
               <Avatar name="Funke Adebayo" size={44} />
               <div className="min-w-[200px] flex-1">
                 <p className="text-[15px] font-semibold">Funke Adebayo</p>
-                <p className="text-[13px] text-muted">First appointment, in person. Requested yesterday at 18:20.</p>
+                <p className="text-[13px] text-muted">Initial meeting, in person. Requested yesterday at 18:20.</p>
               </div>
               <StatusPill tone="action">Requested</StatusPill>
             </div>
@@ -120,8 +129,25 @@ export function AppointmentsView() {
         )}
 
         {tab === "upcoming" && (
+          <>
+          <div role="group" aria-label="Appointment type" className="mb-4 flex flex-wrap gap-2">
+            {(["all", ...kinds] as const).map((k) => (
+              <button
+                key={k}
+                type="button"
+                aria-pressed={kind === k}
+                onClick={() => setKind(k)}
+                className={clsx("h-9 rounded-full px-3.5 text-[13.5px] transition-colors", kind === k ? "bg-ink text-white" : "bg-surface text-ink-2 ring-1 ring-line-strong hover:bg-sunken")}
+              >
+                {k === "all" ? "All types" : k}
+                <span className={clsx("ml-1.5 text-[12px] tabular-nums", kind === k ? "text-white/70" : "text-faint")}>
+                  {bookings.filter((b) => k === "all" || b.kind === k).length}
+                </span>
+              </button>
+            ))}
+          </div>
           <ul className="space-y-3">
-            {bookings.map((b) => {
+            {bookings.filter((b) => kind === "all" || b.kind === kind).map((b) => {
               const Icon = modeIcon[b.mode];
               const cancelled = b.status === "Cancelled";
               return (
@@ -135,7 +161,10 @@ export function AppointmentsView() {
                       <StatusPill tone={cancelled ? "neutral" : "info"}>{b.status}</StatusPill>
                     </div>
                     <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px]">
-                      <span className="font-medium">{b.kind}</span>
+                      <span className="font-medium">
+                        {b.kind}
+                        {b.detail && <span className="font-normal text-muted">, {b.detail.toLowerCase()}</span>}
+                      </span>
                       <span className="flex items-center gap-2">
                         <span className="flex -space-x-2">
                           {b.who.map((w) => (
@@ -149,6 +178,15 @@ export function AppointmentsView() {
                         {b.mode}
                       </span>
                     </div>
+                    {b.booked && !cancelled && (
+                      <ul className="mt-3 flex flex-wrap gap-2">
+                        {b.booked.map((x) => (
+                          <li key={x.name}>
+                            <StatusPill tone={x.done ? "ok" : "wait"}>{x.done ? `${x.name} booked` : `Waiting for ${x.name} to book`}</StatusPill>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                     {!cancelled && (
                       <div className="mt-5 flex flex-wrap gap-2">
                         <ButtonLink href={b.caseHref} variant="secondary" size="sm">
@@ -164,12 +202,13 @@ export function AppointmentsView() {
               );
             })}
           </ul>
+          </>
         )}
 
         {tab === "availability" && (
           <div>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="max-w-[56ch] text-[14px] text-ink-2">Candidates in Ikeja Zone see these times when they book a first appointment.</p>
+              <p className="max-w-[56ch] text-[14px] text-ink-2">Candidates in Ikeja Zone see these times when they book an initial meeting or a couple appointment.</p>
               <Button onClick={() => { setDraft({ date: "", time: "09:00", mode: "In person" }); setError(null); setAdding(true); }}>
                 <Plus className="size-4" aria-hidden />
                 Add open time

@@ -14,7 +14,7 @@ import { centralStaff, counsellors } from "@/lib/staff-directory";
 
 const metrics = [
   { label: "Active candidates", value: 92 },
-  { label: "Pending Pastor introductions", value: 20, note: "4 overdue", bad: true },
+  { label: "Awaiting Pastor referral", value: 20, note: "4 overdue", bad: true },
   { label: "Overdue actions", value: 5, note: "Oldest 12 days", bad: true },
   { label: "Unassigned", value: 2, note: "Tema Zone", bad: true },
   { label: "Active proposal cases", value: 31 },
@@ -170,7 +170,7 @@ export function CentralOverview() {
                 <tr>
                   <th scope="col" className="px-5 py-2.5 font-normal sm:px-6">Area</th>
                   <th scope="col" className="px-3 py-2.5 text-right font-normal">Active</th>
-                  <th scope="col" className="px-3 py-2.5 text-right font-normal">Pending Pastor</th>
+                  <th scope="col" className="px-3 py-2.5 text-right font-normal">Awaiting Pastor</th>
                   <th scope="col" className="px-3 py-2.5 text-right font-normal">Overdue</th>
                   <th scope="col" className="px-3 py-2.5 text-right font-normal">Unassigned</th>
                   <th scope="col" className="px-5 py-2.5 text-right font-normal sm:px-6">Counsellors</th>

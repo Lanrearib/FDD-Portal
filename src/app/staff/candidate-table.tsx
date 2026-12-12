@@ -8,12 +8,14 @@ import { StageBar } from "@/components/stage-bar";
 import { Avatar, StatusPill } from "@/components/ui";
 import type { CandidateRow } from "./data";
 
-type Filter = "all" | "needs_you" | "overdue" | "pastor" | "counselling";
+type Filter = "all" | "needs_you" | "overdue" | "screening" | "documents" | "pastor" | "counselling";
 
 const filters: { key: Filter; label: string }[] = [
   { key: "all", label: "All" },
   { key: "needs_you", label: "Needs you" },
   { key: "overdue", label: "Overdue" },
+  { key: "screening", label: "Screening" },
+  { key: "documents", label: "Documents" },
   { key: "pastor", label: "Waiting on Pastor" },
   { key: "counselling", label: "In counselling" },
 ];

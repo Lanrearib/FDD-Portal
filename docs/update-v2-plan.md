@@ -14,8 +14,8 @@ Section numbers in brackets refer to the update.
 | Plan reviewed against the update | Done (86 items checked; gaps fixed) |
 | Date rules (`src/lib/milestones.ts`) | Done, tested |
 | 1. Candidate journey resequence | Done, tested (`e2e/journey-v2.spec.ts`) |
-| 2. Counsellor operations | Next |
-| 3. Post-introduction milestones | Not started |
+| 2. Counsellor operations | Done, tested (`e2e/counsellor-v2.spec.ts`) |
+| 3. Post-introduction milestones | Next |
 | 4. Date-driven stages | Not started |
 | 5. Other departmental services | Not started |
 | 6. Verification and hand-off | Not started |
@@ -71,8 +71,7 @@ Goal: Pastor referral, initial counsellor meeting and approval happen **before**
    notification and the tracker updates (§3 “Full registration form”). The form holds the remaining PRD
    fields: date of birth, address, occupation, photo ID, declaration.
 7. **Personas reworked** to cover the new states (awaiting Pastor, meeting booked, awaiting decision,
-   form available, consent returned, share intention, respond, and later-stage couples). The counsellor
-   screens still use the old stage list until Phase 2.
+   form available, consent returned, share intention, respond, and later-stage couples).
 8. Landing page “how it works” and registration copy updated to the new order.
 
 Done when: a new candidate cannot reach the full form without a recorded approval, and every §3

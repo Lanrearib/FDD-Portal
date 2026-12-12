@@ -3,7 +3,9 @@
   panel matching the stage that currently needs attention.
 */
 
-import type { StageState, StageView } from "@/components/journey-path";
+import type { StageView } from "@/components/journey-path";
+import { buildJourney, done, STATUS, type StagePatch, type StageKey } from "@/lib/journey";
+import { formatDay, weddingMilestones } from "@/lib/milestones";
 import type { Tone } from "@/components/ui";
 
 export interface CaseEvent {
@@ -71,6 +73,34 @@ export type Panel =
       comments: string;
     }
   | { kind: "counselling"; partner: string; caseRef: string; sessions: Session[] }
+  | {
+      /** Initial screening after the first meeting (Update v2 §3 “Counsellor initial assessment”). */
+      kind: "screening";
+      meeting: string;
+      mode: string;
+      pastorNote?: string;
+    }
+  | {
+      /** The brother’s nuclear-introduction letter to the Marriage Counsellor (Update v2 §2.1 step 10). */
+      kind: "nuclear_letter";
+      partner: string;
+      fileName: string;
+      fileSize: string;
+      uploaded: string;
+      version: number;
+      candidateNote?: string;
+      previous: { version: number; uploaded: string; reason: string }[];
+    }
+  | {
+      /** Date-driven wedding milestones (Update v2 §5). */
+      kind: "wedding";
+      partner: string;
+      caseRef: string;
+      wedding: string;
+      formCSent?: string;
+      formalitiesStarted?: string;
+      attire: { item: "Bride’s gown" | "Groom’s suit" | "Chief bridesmaid’s outfit"; status: "Pending Submission" | "Submitted" | "Under Review" | "Approved" | "Correction Required"; when?: string }[];
+    }
   | { kind: "otp_pending"; email: string; registered: string; codesSent: number }
   | {
       kind: "waiting";
@@ -108,36 +138,9 @@ export interface CaseRecord {
 
 /* ---------- builders ---------- */
 
-const titles = {
-  Brother: ["Account and email", "Identity", "Pastor's introduction", "First appointment", "Parental consent letter", "Intention shared with the sister", "Sister's response", "Counselling"],
-  Sister: ["Account and email", "Identity", "Pastor's introduction", "First appointment", "Parental consent letter", "Response to the proposal", "Counselling"],
-};
-const keys = {
-  Brother: ["account", "identity", "pastor", "appointment", "consent", "intention", "response", "counselling"],
-  Sister: ["account", "identity", "pastor", "appointment", "consent", "response", "counselling"],
-};
-
-const S = (c: string) => ({ d: "done", a: "action", r: "returned", w: "waiting", l: "locked" })[c] as StageState;
-
-/** Build the stage list from a compact state string plus per-stage detail. */
-function stages(
-  journey: "Brother" | "Sister",
-  code: string,
-  detail: Record<number, { status?: string; detail?: string; tone?: Tone }> = {},
-): StageView[] {
-  return [...code].map((c, i) => {
-    const state = S(c);
-    const d = detail[i] ?? {};
-    return {
-      key: keys[journey][i],
-      title: titles[journey][i],
-      state,
-      status: d.status ?? (state === "done" ? "Completed" : "Not Started"),
-      detail: d.detail,
-      tone: d.tone,
-      lockReason: state === "locked" ? "Opens when the earlier stages are complete." : undefined,
-    };
-  });
+/** The counsellor’s view of a candidate’s journey (same steps as the candidate sees). */
+function stages(journey: "Brother" | "Sister", progress: Partial<Record<StageKey, StagePatch>>): StageView[] {
+  return buildJourney(journey === "Brother" ? "brother" : "sister", progress, "staff");
 }
 
 function profile(name: string, extra: { phone: string; age: number; church: string }) {
@@ -172,6 +175,9 @@ const confirmedIntro = (name: string, branch: string, submitted: string, role: s
 
 /* ---------- records ---------- */
 
+const KUNLE_WEDDING = "2026-12-05";
+const WALE_WEDDING = "2026-11-07";
+
 const records: CaseRecord[] = [
   {
     id: "c1",
@@ -180,32 +186,31 @@ const records: CaseRecord[] = [
     journey: "Sister",
     profileRef: "FD-3M8T2W",
     proposalRef: "APP-26-0428",
-    validation: { label: "Identity Verification Pending", tone: "wait" },
+    validation: { label: STATUS.awaitingDecision, tone: "wait" },
     zone: "Ikeja Zone",
     area: "Lagos Area",
-    registered: "13 Oct 2026",
+    registered: "6 Oct 2026",
     pastor: "Pastor Grace Bello",
     profile: profile("Chiamaka Eze", { phone: "+234 806 555 0190", age: 28, church: "Ogba" }),
-    stages: stages("Sister", "dawllll", {
-      0: { detail: "Verified 13 Oct" },
-      1: { status: "Pending Counsellor Review", detail: "National ID card uploaded today" },
-      2: { status: "Pending Pastor", detail: "Link sent to Pastor Grace Bello on 13 Oct" },
+    stages: stages("Sister", {
+      pastor: done("Pastor Grace Bello referred her on 8 Oct"),
+      meeting: done("Held yesterday"),
+      decision: { state: "action", status: STATUS.awaitingDecision, detail: "Record your decision" },
     }),
     panel: {
-      kind: "identity_review",
-      docType: "National ID card",
-      files: ["id-front.jpg", "id-back.jpg"],
-      uploaded: "Today, 12:40",
-      onDocument: { name: "EZE, CHIAMAKA ADA", dob: "03 FEB 1998", expires: "11 JUN 2031" },
-      onProfile: { name: "Chiamaka Eze", dob: "3 February 1998" },
+      kind: "screening",
+      meeting: "Yesterday, 10:00",
+      mode: "In person, Ikeja Zone Family Office",
+      pastorNote: "Chiamaka is a faithful member of the Ogba choir. Happy to refer her.",
     },
-    routing: routing("13 Oct"),
+    routing: routing("6 Oct"),
     notes: [],
-    messages: [{ id: "m1", from: "staff", author: ngozi, when: "13 Oct, 17:00", body: "Welcome, Chiamaka. Start by verifying your identity, and write to me here if anything is unclear." }],
+    messages: [{ id: "m1", from: "staff", author: ngozi, when: "Yesterday, 11:02", body: "Thank you for coming in today, Chiamaka. I’ll be in touch shortly about next steps." }],
     history: [
-      { id: "h3", when: "Today, 12:40", actor: "Chiamaka Eze", actorType: "candidate", action: "Uploaded identity document", detail: "National ID card, front and back." },
-      { id: "h2", when: "13 Oct, 16:31", actor: "System", actorType: "system", action: "Sent introduction link to Pastor Grace Bello" },
-      { id: "h1", when: "13 Oct, 16:30", actor: "Chiamaka Eze", actorType: "candidate", action: "Registered and verified email" },
+      { id: "h4", when: "Yesterday, 10:50", actor: ngozi, actorType: "staff", action: "Marked the initial meeting as held" },
+      { id: "h3", when: "8 Oct, 07:30", actor: "Pastor Grace Bello", actorType: "pastor", action: "Referred her to the Marriage Counsellor" },
+      { id: "h2", when: "6 Oct, 20:11", actor: "System", actorType: "system", action: "Sent referral link to Pastor Grace Bello" },
+      { id: "h1", when: "6 Oct, 20:10", actor: "Chiamaka Eze", actorType: "candidate", action: "Signed up and verified email" },
     ],
   },
   {
@@ -221,12 +226,12 @@ const records: CaseRecord[] = [
     registered: "22 Sep 2026",
     pastor: "Pastor Samuel Adeyemi",
     profile: profile("Daniel Okoro", { phone: "+234 803 555 0142", age: 29, church: "Ikeja Central" }),
-    stages: stages("Brother", "ddddalll", {
-      0: { detail: "Verified 22 Sep" },
-      1: { detail: "Passport verified 24 Sep" },
-      2: { detail: "Pastor Samuel Adeyemi, 25 Sep" },
-      3: { detail: "Held 9 Oct" },
-      4: { status: "Pending Counsellor Review", detail: "Version 2 uploaded today" },
+    stages: stages("Brother", {
+      pastor: done("Pastor Samuel Adeyemi, 24 Sep"),
+      meeting: done("Held 26 Sep"),
+      decision: done("Approved 26 Sep"),
+      form: done("Submitted 27 Sep, passport verified"),
+      consent: { state: "action", status: STATUS.consentUnderReview, detail: "Version 2 uploaded today" },
     }),
     panel: {
       kind: "consent_review",
@@ -238,19 +243,19 @@ const records: CaseRecord[] = [
       previous: [{ version: 1, uploaded: "4 Oct", reason: "The letter was not dated." }],
     },
     pastorIntro: confirmedIntro("Pastor Samuel Adeyemi", "Ikeja Central", "25 Sep, 09:12", "Leads the ushering unit and sings in the choir.", "More than 5 years", "Daniel is faithful and dependable. He has served in the ushering unit since 2021 and attends the young adults’ fellowship."),
-    appointment: { status: "Completed", tone: "ok", when: "Thu 9 Oct, 11:00", where: "In person, Ikeja Zone Family Office", note: "Introductory session held. Next step explained." },
+    appointment: { status: "Completed", tone: "ok", when: "Thu 9 Oct, 11:00", where: "In person, Ikeja Zone Family Office", note: "Initial meeting held. Next step explained." },
     routing: routing("22 Sep"),
-    notes: [{ id: "n1", author: ngozi, when: "9 Oct", body: "First appointment went well. Daniel understands the process and is ready to share his intention once the consent letter is in order." }],
+    notes: [{ id: "n1", author: ngozi, when: "9 Oct", body: "Initial meeting went well. Daniel understands the process and is ready to share his intention once the consent letter is in order." }],
     messages: [
       { id: "m1", from: "staff", author: ngozi, when: "8 Oct, 14:02", body: "Hello Daniel, thank you for your consent letter. It needs to be dated before I can accept it. Please upload a dated copy when you can." },
       { id: "m2", from: "candidate", author: "Daniel Okoro", when: "Today, 09:43", body: "My parents have now signed and dated it. Thank you for your patience." },
     ],
     history: [
       { id: "h9", when: "Today, 09:41", actor: "Daniel Okoro", actorType: "candidate", action: "Uploaded consent letter, version 2" },
-      { id: "h8", when: "9 Oct, 11:50", actor: ngozi, actorType: "staff", action: "Marked first appointment completed" },
+      { id: "h8", when: "9 Oct, 11:50", actor: ngozi, actorType: "staff", action: "Marked the initial meeting as held" },
       { id: "h7", when: "8 Oct, 14:00", actor: ngozi, actorType: "staff", action: "Returned consent letter, version 1", detail: "Reason: the letter was not dated." },
       { id: "h6", when: "4 Oct, 20:15", actor: "Daniel Okoro", actorType: "candidate", action: "Uploaded consent letter, version 1" },
-      { id: "h4", when: "25 Sep, 09:12", actor: "Pastor Samuel Adeyemi", actorType: "pastor", action: "Submitted introduction", detail: "Confirmed membership." },
+      { id: "h4", when: "25 Sep, 09:12", actor: "Pastor Samuel Adeyemi", actorType: "pastor", action: "Submitted referral", detail: "Confirmed membership." },
       { id: "h3", when: "24 Sep, 16:05", actor: ngozi, actorType: "staff", action: "Verified identity document", detail: "International passport." },
       { id: "h1", when: "22 Sep, 18:30", actor: "Daniel Okoro", actorType: "candidate", action: "Registered and verified email" },
     ],
@@ -268,11 +273,9 @@ const records: CaseRecord[] = [
     registered: "26 Sep 2026",
     pastor: "Pastor Grace Bello",
     profile: profile("Funke Adebayo", { phone: "+234 807 555 0151", age: 27, church: "Ogba" }),
-    stages: stages("Sister", "dddalll", {
-      0: { detail: "Verified 26 Sep" },
-      1: { detail: "Driver’s licence verified 29 Sep" },
-      2: { detail: "Pastor Grace Bello, 1 Oct" },
-      3: { status: "Appointment Requested", detail: "3 preferred times sent yesterday" },
+    stages: stages("Sister", {
+      pastor: done("Pastor Grace Bello, 1 Oct"),
+      meeting: { state: "action", status: "Appointment Requested", detail: "3 preferred times sent yesterday" },
     }),
     panel: {
       kind: "appointment_request",
@@ -291,7 +294,7 @@ const records: CaseRecord[] = [
     messages: [{ id: "m1", from: "candidate", author: "Funke Adebayo", when: "Yesterday, 18:21", body: "None of the open times work for me, so I’ve sent my preferred times. Thank you." }],
     history: [
       { id: "h3", when: "Yesterday, 18:20", actor: "Funke Adebayo", actorType: "candidate", action: "Requested an appointment", detail: "3 preferred times, in person." },
-      { id: "h2", when: "1 Oct, 07:40", actor: "Pastor Grace Bello", actorType: "pastor", action: "Submitted introduction", detail: "Confirmed membership." },
+      { id: "h2", when: "1 Oct, 07:40", actor: "Pastor Grace Bello", actorType: "pastor", action: "Submitted referral", detail: "Confirmed membership." },
       { id: "h1", when: "26 Sep, 20:02", actor: "Funke Adebayo", actorType: "candidate", action: "Registered and verified email" },
     ],
   },
@@ -302,16 +305,14 @@ const records: CaseRecord[] = [
     journey: "Brother",
     profileRef: "FD-5T1K9P",
     proposalRef: "APP-26-0384",
-    validation: { label: "Pastor Assessment Pending", tone: "wait" },
+    validation: { label: "Awaiting Pastor", tone: "wait" },
     zone: "Ikeja Zone",
     area: "Lagos Area",
     registered: "6 Oct 2026",
     pastor: "Pastor John Ojo",
     profile: profile("Emeka Nwosu", { phone: "+234 808 555 0163", age: 31, church: "Maryland" }),
-    stages: stages("Brother", "ddwlllll", {
-      0: { detail: "Verified 6 Oct" },
-      1: { detail: "Passport verified 7 Oct" },
-      2: { status: "Pending Pastor", detail: "Overdue by 9 days" },
+    stages: stages("Brother", {
+      pastor: { state: "waiting", status: STATUS.awaitingPastor, detail: "Overdue by 9 days", waitingOn: "Pastor John Ojo" },
     }),
     panel: { kind: "pastor_pending", pastor: "Pastor John Ojo", pastorEmail: "j.ojo@example.org", sent: "6 Oct", expires: "20 Oct", reminders: 2, reminderDates: ["9 Oct", "13 Oct"], overdueDays: 9 },
     routing: routing("6 Oct"),
@@ -320,7 +321,7 @@ const records: CaseRecord[] = [
     history: [
       { id: "h4", when: "13 Oct, 09:00", actor: "System", actorType: "system", action: "Sent automatic reminder to Pastor John Ojo", detail: "Reminder 2 of 3." },
       { id: "h3", when: "9 Oct, 09:00", actor: "System", actorType: "system", action: "Sent automatic reminder to Pastor John Ojo", detail: "Reminder 1 of 3." },
-      { id: "h2", when: "6 Oct, 21:11", actor: "System", actorType: "system", action: "Sent introduction link to Pastor John Ojo" },
+      { id: "h2", when: "6 Oct, 21:11", actor: "System", actorType: "system", action: "Sent referral link to Pastor John Ojo" },
       { id: "h1", when: "6 Oct, 21:10", actor: "Emeka Nwosu", actorType: "candidate", action: "Registered and verified email" },
     ],
   },
@@ -337,12 +338,12 @@ const records: CaseRecord[] = [
     registered: "27 Sep 2026",
     pastor: "Pastor Samuel Adeyemi",
     profile: profile("Tunde Bakare", { phone: "+234 802 555 0133", age: 31, church: "Ikeja Central" }),
-    stages: stages("Brother", "dddwrlll", {
-      0: { detail: "Verified 28 Sep" },
-      1: { detail: "National ID card verified 30 Sep" },
-      2: { detail: "Pastor Samuel Adeyemi, 2 Oct" },
-      3: { status: "Appointment Scheduled", detail: "Thu 23 Oct, 10:00" },
-      4: { status: "Returned for Correction", detail: "Due Tue 21 Oct" },
+    stages: stages("Brother", {
+      pastor: done("Pastor Samuel Adeyemi, 29 Sep"),
+      meeting: done("Held 2 Oct"),
+      decision: done("Approved 2 Oct"),
+      form: done("Submitted 3 Oct, ID card verified"),
+      consent: { state: "returned", status: STATUS.returned, detail: "Due Tue 21 Oct" },
     }),
     panel: {
       kind: "waiting",
@@ -364,7 +365,7 @@ const records: CaseRecord[] = [
       { id: "h5", when: "14 Oct, 16:20", actor: ngozi, actorType: "staff", action: "Returned consent letter, version 1", detail: "Reason: missing signature and date." },
       { id: "h4", when: "10 Oct, 11:05", actor: ngozi, actorType: "staff", action: "Confirmed appointment for Thu 23 Oct, 10:00" },
       { id: "h3", when: "6 Oct, 19:42", actor: "Tunde Bakare", actorType: "candidate", action: "Uploaded consent letter, version 1" },
-      { id: "h2", when: "2 Oct, 08:15", actor: "Pastor Samuel Adeyemi", actorType: "pastor", action: "Submitted introduction", detail: "Confirmed membership." },
+      { id: "h2", when: "2 Oct, 08:15", actor: "Pastor Samuel Adeyemi", actorType: "pastor", action: "Submitted referral", detail: "Confirmed membership." },
       { id: "h1", when: "27 Sep, 18:35", actor: "Tunde Bakare", actorType: "candidate", action: "Registered and verified email" },
     ],
   },
@@ -381,10 +382,8 @@ const records: CaseRecord[] = [
     registered: "8 Oct 2026",
     pastor: "Pastor Michael Ade (Zonal, standing in)",
     profile: profile("Ifeoma Chukwu", { phone: "+234 809 555 0177", age: 26, church: "Ogba" }),
-    stages: stages("Sister", "ddrllll", {
-      0: { detail: "Verified 8 Oct" },
-      1: { detail: "Passport verified 9 Oct" },
-      2: { status: "Further Information Required", detail: "Zonal Pastor unable to confirm" },
+    stages: stages("Sister", {
+      pastor: { state: "returned", status: "Further Information Required", detail: "Zonal Pastor unable to confirm" },
     }),
     panel: {
       kind: "pastor_unconfirmed",
@@ -402,8 +401,8 @@ const records: CaseRecord[] = [
     notes: [],
     messages: [],
     history: [
-      { id: "h3", when: "12 Oct, 16:05", actor: "Pastor Michael Ade", actorType: "pastor", action: "Submitted introduction", detail: "Unable to confirm membership." },
-      { id: "h2", when: "8 Oct, 12:21", actor: "System", actorType: "system", action: "Sent introduction link to Pastor Michael Ade", detail: "Zonal Pastor standing in for Pastor Daniel Oke. Reason given: recently transferred." },
+      { id: "h3", when: "12 Oct, 16:05", actor: "Pastor Michael Ade", actorType: "pastor", action: "Submitted referral", detail: "Unable to confirm membership." },
+      { id: "h2", when: "8 Oct, 12:21", actor: "System", actorType: "system", action: "Sent referral link to Pastor Michael Ade", detail: "Zonal Pastor standing in for Pastor Daniel Oke. Reason given: recently transferred." },
       { id: "h1", when: "8 Oct, 12:20", actor: "Ifeoma Chukwu", actorType: "candidate", action: "Registered and verified email" },
     ],
   },
@@ -420,10 +419,15 @@ const records: CaseRecord[] = [
     registered: "4 Aug 2026",
     pastor: "Pastor Samuel Adeyemi",
     profile: profile("Kunle Ajayi", { phone: "+234 805 555 0124", age: 33, church: "Ikeja Central" }),
-    stages: stages("Brother", "dddddddw", {
-      5: { detail: "Confirmed 30 Aug" },
-      6: { detail: "Bisi accepted 19 Sep" },
-      7: { status: "In Progress", detail: "Session 2 of 5 tomorrow" },
+    stages: stages("Brother", {
+      pastor: done(), meeting: done(), decision: done(), form: done(), consent: done("Accepted 25 Aug"),
+      intention: done("Confirmed 30 Aug"),
+      response: done("Bisi accepted 19 Sep"),
+      couple: done("Held together 24 Sep"),
+      nuclear: done("Letter approved 30 Sep"),
+      date: done(`${formatDay(KUNLE_WEDDING, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}, confirmed`),
+      counselling: { state: "waiting", status: "In Progress", detail: "Session 2 of 5 tomorrow" },
+      formC: { state: "waiting", status: "Upcoming", detail: `Send by ${formatDay(weddingMilestones(KUNLE_WEDDING).formC)}` },
     }),
     panel: {
       kind: "counselling",
@@ -461,7 +465,9 @@ const records: CaseRecord[] = [
     registered: "9 Oct 2026",
     pastor: "Pastor John Ojo",
     profile: profile("Segun Afolabi", { phone: "+234 810 555 0109", age: 30, church: "Maryland" }),
-    stages: stages("Brother", "alllllll", { 0: { status: "OTP Pending", detail: "Email not verified for 6 days" } }),
+    stages: stages("Brother", {
+      pastor: { state: "locked", lockReason: "Email not verified for 6 days; the referral link isn’t sent until it is." },
+    }),
     panel: { kind: "otp_pending", email: "segun.afolabi@exmaple.com", registered: "9 Oct", codesSent: 3 },
     routing: routing("9 Oct"),
     notes: [],
@@ -484,7 +490,10 @@ const records: CaseRecord[] = [
     registered: "14 Mar 2025",
     pastor: "Pastor Michael Ade",
     profile: profile("Zainab Yusuf", { phone: "+234 809 555 0116", age: 29, church: "Ikeja Central" }),
-    stages: stages("Sister", "dddddwl", { 5: { status: "Awaiting Candidate", detail: "Proposal from Ibrahim since 12 Oct" } }),
+    stages: stages("Sister", {
+      pastor: done(), meeting: done(), decision: done(), form: done(), consent: done("Accepted 11 Oct"),
+      response: { state: "waiting", status: "Awaiting Candidate", detail: "Proposal from Ibrahim since 12 Oct", waitingOn: "Zainab" },
+    }),
     panel: {
       kind: "waiting",
       waitingOn: "Candidate",
@@ -513,20 +522,22 @@ const records: CaseRecord[] = [
     journey: "Brother",
     profileRef: "FD-7P8M1N",
     proposalRef: "APP-26-0389",
-    validation: { label: "Pastor Assessment Pending", tone: "wait" },
+    validation: { label: "Awaiting Pastor", tone: "wait" },
     zone: "Ikeja Zone",
     area: "Lagos Area",
     registered: "7 Oct 2026",
     pastor: "Pastor Grace Bello",
     profile: profile("Olumide Bankole", { phone: "+234 811 555 0187", age: 28, church: "Ogba" }),
-    stages: stages("Brother", "ddwlllll", { 2: { status: "Pending Pastor", detail: "Opened 8 Oct, not submitted" } }),
+    stages: stages("Brother", {
+      pastor: { state: "waiting", status: STATUS.awaitingPastor, detail: "Opened 8 Oct, not submitted", waitingOn: "Pastor Grace Bello" },
+    }),
     panel: { kind: "pastor_pending", pastor: "Pastor Grace Bello", pastorEmail: "g.bello@example.org", sent: "7 Oct", expires: "21 Oct", opened: "8 Oct, 07:12", reminders: 1, reminderDates: ["11 Oct"], overdueDays: 8 },
     routing: routing("7 Oct"),
     notes: [],
     messages: [],
     history: [
       { id: "h3", when: "11 Oct, 09:00", actor: "System", actorType: "system", action: "Sent automatic reminder to Pastor Grace Bello", detail: "Reminder 1 of 3." },
-      { id: "h2", when: "8 Oct, 07:12", actor: "Pastor Grace Bello", actorType: "pastor", action: "Opened the introduction link", detail: "Verified her email. Not yet submitted." },
+      { id: "h2", when: "8 Oct, 07:12", actor: "Pastor Grace Bello", actorType: "pastor", action: "Opened the referral link", detail: "Verified her email. Not yet submitted." },
       { id: "h1", when: "7 Oct, 19:05", actor: "Olumide Bankole", actorType: "candidate", action: "Registered and verified email" },
     ],
   },
@@ -537,22 +548,20 @@ const records: CaseRecord[] = [
     journey: "Brother",
     profileRef: "FD-8N2K4R",
     proposalRef: "APP-26-0431",
-    validation: { label: "Identity Verification Pending", tone: "wait" },
+    validation: { label: "Awaiting Pastor", tone: "wait" },
     zone: "Ikeja Zone",
     area: "Lagos Area",
     registered: "15 Oct 2026",
     pastor: "Pastor Grace Bello",
     profile: profile("Femi Adeola", { phone: "+234 803 555 0178", age: 29, church: "Ogba" }),
-    stages: stages("Brother", "dwwlllll", {
-      0: { detail: "Verified today" },
-      1: { status: "Awaiting Candidate", detail: "No ID uploaded yet" },
-      2: { status: "Pending Pastor", detail: "Link sent today" },
+    stages: stages("Brother", {
+      pastor: { state: "waiting", status: STATUS.awaitingPastor, detail: "Referral link sent today", waitingOn: "Pastor Grace Bello" },
     }),
     panel: {
       kind: "waiting",
       waitingOn: "Candidate",
       title: "New registration",
-      body: "Femi registered today. He needs to upload a photo ID, and Pastor Grace Bello has his introduction link.",
+      body: "Femi registered today. Pastor Grace Bello has his referral link. Once she refers him, he books his initial meeting with you.",
       since: "Today",
       reminderTask: "Upload a photo ID",
       reminderNote: "Automatic reminders start 3 days after registration.",
@@ -561,8 +570,128 @@ const records: CaseRecord[] = [
     notes: [],
     messages: [{ id: "m1", from: "staff", author: ngozi, when: "Today, 10:20", body: "Welcome, Femi. Start by verifying your identity, and write to me here if anything is unclear." }],
     history: [
-      { id: "h2", when: "Today, 10:16", actor: "System", actorType: "system", action: "Sent introduction link to Pastor Grace Bello" },
+      { id: "h2", when: "Today, 10:16", actor: "System", actorType: "system", action: "Sent referral link to Pastor Grace Bello" },
       { id: "h1", when: "Today, 10:15", actor: "Femi Adeola", actorType: "candidate", action: "Registered and verified email" },
+    ],
+  },
+  {
+    id: "c13",
+    name: "Sade Lawal",
+    firstName: "Sade",
+    journey: "Sister",
+    profileRef: "FD-6K1M9B",
+    proposalRef: "APP-26-0416",
+    validation: { label: "Photo ID to verify", tone: "wait" },
+    zone: "Ikeja Zone",
+    area: "Lagos Area",
+    registered: "29 Sep 2026",
+    pastor: "Pastor Michael Ade",
+    profile: profile("Sade Lawal", { phone: "+234 802 555 0171", age: 27, church: "Ikeja Central" }),
+    stages: stages("Sister", {
+      pastor: done("Pastor Michael Ade, 1 Oct"),
+      meeting: done("Held 7 Oct"),
+      decision: done("Approved 7 Oct"),
+      form: { state: "action", status: "Photo ID to verify", detail: "Form submitted today" },
+    }),
+    panel: {
+      kind: "identity_review",
+      docType: "National ID card",
+      files: ["id-front.jpg", "id-back.jpg"],
+      uploaded: "Today, 12:40",
+      onDocument: { name: "LAWAL, SADE TITILOPE", dob: "21 MAR 1999", expires: "02 AUG 2030" },
+      onProfile: { name: "Sade Lawal", dob: "21 March 1999" },
+    },
+    routing: routing("29 Sep"),
+    notes: [],
+    messages: [],
+    history: [
+      { id: "h3", when: "Today, 12:40", actor: "Sade Lawal", actorType: "candidate", action: "Submitted the full registration form", detail: "With a national ID card, front and back." },
+      { id: "h2", when: "7 Oct, 15:20", actor: ngozi, actorType: "staff", action: "Approved her to proceed", detail: "After the initial meeting." },
+      { id: "h1", when: "1 Oct, 08:00", actor: "Pastor Michael Ade", actorType: "pastor", action: "Referred her to the Marriage Counsellor" },
+    ],
+  },
+  {
+    id: "c14",
+    name: "Seyi Ogunleye",
+    firstName: "Seyi",
+    journey: "Brother",
+    profileRef: "FD-2R5V8C",
+    proposalRef: "APP-26-0371",
+    validation: { label: "In Progress", tone: "info" },
+    zone: "Ikeja Zone",
+    area: "Lagos Area",
+    registered: "18 Aug 2026",
+    pastor: "Pastor John Ojo",
+    profile: profile("Seyi Ogunleye", { phone: "+234 806 555 0133", age: 32, church: "Maryland" }),
+    stages: stages("Brother", {
+      pastor: done(), meeting: done(), decision: done(), form: done(), consent: done("Accepted 2 Sep"),
+      intention: done("Confirmed 6 Sep"),
+      response: done("Toyin accepted 27 Sep"),
+      couple: done("Held together 9 Oct"),
+      nuclear: { state: "action", status: "Letter Under Review", detail: "Uploaded today" },
+    }),
+    panel: {
+      kind: "nuclear_letter",
+      partner: "Toyin Bakare",
+      fileName: "nuclear-introduction-letter-ogunleye.pdf",
+      fileSize: "286 KB, 2 pages",
+      uploaded: "Today, 08:55",
+      version: 1,
+      candidateNote: "My letter to you ahead of our nuclear introduction. Thank you.",
+      previous: [],
+    },
+    proposalCase: { ref: "PC-26-0097", label: "With Toyin Bakare, couple appointment held", href: "/staff/cases" },
+    routing: routing("18 Aug"),
+    notes: [],
+    messages: [],
+    history: [
+      { id: "h2", when: "Today, 08:55", actor: "Seyi Ogunleye", actorType: "candidate", action: "Uploaded his nuclear-introduction letter" },
+      { id: "h1", when: "9 Oct, 12:10", actor: ngozi, actorType: "staff", action: "Marked the couple appointment as held", detail: "Both attended." },
+    ],
+  },
+  {
+    id: "c15",
+    name: "Wale Adisa",
+    firstName: "Wale",
+    journey: "Brother",
+    profileRef: "FD-9B3N4P",
+    proposalRef: "APP-26-0288",
+    validation: { label: "In Progress", tone: "info" },
+    zone: "Ikeja Zone",
+    area: "Lagos Area",
+    registered: "2 Jun 2026",
+    pastor: "Pastor Samuel Adeyemi",
+    profile: profile("Wale Adisa", { phone: "+234 803 555 0160", age: 34, church: "Ikeja Central" }),
+    stages: stages("Brother", {
+      pastor: done(), meeting: done(), decision: done(), form: done(), consent: done(), intention: done(), response: done(),
+      couple: done(), nuclear: done(),
+      date: done(`${formatDay(WALE_WEDDING, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}, confirmed`),
+      counselling: { state: "waiting", status: "In Progress", detail: "Session 5 of 5 next week" },
+      formC: done(`Sent ${formatDay(weddingMilestones(WALE_WEDDING).formC)}`),
+      attire: { state: "action", status: "Under Review", detail: `2 of 3 videos in; due ${formatDay(weddingMilestones(WALE_WEDDING).attire)}` },
+      announcements: { state: "waiting", status: "Scheduled", detail: `First Sunday ${formatDay(weddingMilestones(WALE_WEDDING).announcementSundays[0])}` },
+    }),
+    panel: {
+      kind: "wedding",
+      partner: "Ronke Bello",
+      caseRef: "PC-26-0064",
+      wedding: WALE_WEDDING,
+      formCSent: formatDay(weddingMilestones(WALE_WEDDING).formC),
+      formalitiesStarted: formatDay(weddingMilestones(WALE_WEDDING).formalitiesNotice),
+      attire: [
+        { item: "Bride’s gown", status: "Under Review", when: "Yesterday" },
+        { item: "Groom’s suit", status: "Approved", when: "13 Oct" },
+        { item: "Chief bridesmaid’s outfit", status: "Pending Submission" },
+      ],
+    },
+    proposalCase: { ref: "PC-26-0064", label: "With Ronke Bello, wedding Sat 7 Nov", href: "/staff/cases" },
+    routing: routing("2 Jun"),
+    notes: [],
+    messages: [],
+    history: [
+      { id: "h3", when: "Yesterday, 19:12", actor: "Ronke Bello", actorType: "candidate", action: "Uploaded the bride’s gown video" },
+      { id: "h2", when: "13 Oct, 10:00", actor: ngozi, actorType: "staff", action: "Approved the groom’s suit" },
+      { id: "h1", when: "26 Sep, 09:00", actor: ngozi, actorType: "staff", action: "Sent Form C (Marriage Registry) to the couple" },
     ],
   },
 ];
@@ -579,10 +708,42 @@ records.push({
   proposalRef: "APP-26-0366",
   pastor: "Pastor Grace Bello",
   profile: profile("Bisi Martins", { phone: "+234 806 555 0144", age: 30, church: "Ogba" }),
-  stages: stages("Sister", "ddddddw", { 5: { detail: "Accepted 19 Sep" }, 6: { status: "In Progress", detail: "Session 2 of 5 tomorrow" } }),
+  stages: stages("Sister", {
+    pastor: done(), meeting: done(), decision: done(), form: done(), consent: done(),
+    response: done("Accepted 19 Sep"),
+    couple: done("Held together 24 Sep"),
+    nuclear: done("Introduction held 30 Sep"),
+    date: done("Sat 5 Dec 2026, confirmed"),
+    counselling: { state: "waiting", status: "In Progress", detail: "Session 2 of 5 tomorrow" },
+    formC: { state: "waiting", status: "Upcoming", detail: `Send by ${formatDay(weddingMilestones(KUNLE_WEDDING).formC)}` },
+  }),
   panel: { ...(kunle.panel as Extract<Panel, { kind: "counselling" }>), partner: "Kunle Ajayi" },
   pastorIntro: confirmedIntro("Pastor Grace Bello", "Ogba", "10 Sep, 08:00", "Usher and youth leader.", "3 to 5 years", ""),
   proposalCase: { ref: "PC-26-0102", label: "With Kunle Ajayi, in counselling", href: "/staff/cases/pc-0102" },
+});
+
+// Ronke shares Wale's wedding milestones.
+const wale = records.find((r) => r.id === "c15")!;
+records.push({
+  ...wale,
+  id: "c16",
+  name: "Ronke Bello",
+  firstName: "Ronke",
+  journey: "Sister",
+  profileRef: "FD-4T7H2L",
+  proposalRef: "APP-26-0301",
+  pastor: "Pastor Grace Bello",
+  profile: profile("Ronke Bello", { phone: "+234 809 555 0188", age: 31, church: "Ogba" }),
+  stages: stages("Sister", {
+    pastor: done(), meeting: done(), decision: done(), form: done(), consent: done(), response: done(), couple: done(), nuclear: done(),
+    date: done("Sat 7 Nov 2026, confirmed"),
+    counselling: { state: "waiting", status: "In Progress", detail: "Session 5 of 5 next week" },
+    formC: done(`Sent ${formatDay(weddingMilestones(WALE_WEDDING).formC)}`),
+    attire: { state: "action", status: "Under Review", detail: `2 of 3 videos in; due ${formatDay(weddingMilestones(WALE_WEDDING).attire)}` },
+    announcements: { state: "waiting", status: "Scheduled", detail: `First Sunday ${formatDay(weddingMilestones(WALE_WEDDING).announcementSundays[0])}` },
+  }),
+  panel: { ...(wale.panel as Extract<Panel, { kind: "wedding" }>), partner: "Wale Adisa" },
+  proposalCase: { ref: "PC-26-0064", label: "With Wale Adisa, wedding Sat 7 Nov", href: "/staff/cases" },
 });
 
 export function findCase(id: string) {

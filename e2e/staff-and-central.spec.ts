@@ -17,9 +17,9 @@ test.describe("Counsellor workspace", () => {
     await expect(page.getByText(/Choose a reason/)).toBeVisible();
   });
 
-  test("identity can only be verified once every check is ticked", async ({ page }) => {
-    await page.goto("/staff/candidates/c1");
-    const verify = page.getByRole("button", { name: "Verify identity" });
+  test("a photo ID can only be verified once every check is ticked, and it opens the consent letter", async ({ page }) => {
+    await page.goto("/staff/candidates/c13");
+    const verify = page.getByRole("button", { name: "Verify photo ID" });
     await expect(verify).toBeDisabled();
     for (const label of [
       "The photo is clear and shows the whole document",
@@ -29,8 +29,8 @@ test.describe("Counsellor workspace", () => {
     ])
       await page.getByLabel(label).check();
     await verify.click();
-    await expect(page.getByRole("heading", { name: "Identity verified" })).toBeVisible();
-    await expect(page.getByText("Pastor Assessment Pending").first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Photo ID verified" })).toBeVisible();
+    await expect(page.getByText("Consent letter now open to upload")).toBeVisible();
   });
 
   test("placing a case on hold needs a reason", async ({ page }) => {

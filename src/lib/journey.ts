@@ -37,6 +37,8 @@ interface StageDef {
   key: StageKey;
   phase: keyof typeof PHASES;
   title: string | Record<Gender, string>;
+  /** Wording for counsellors, where the candidate wording says “you”. */
+  staffTitle?: string | Record<Gender, string>;
   href: string;
   /** What must happen first, shown while the step is locked. */
   lockReason: string | Record<Gender, string>;
@@ -77,6 +79,7 @@ const DEFS: StageDef[] = [
     key: "intention",
     phase: "proposal",
     title: "Share your intention with the sister",
+    staffTitle: "Intention shared with the sister",
     href: "/portal/proposal",
     lockReason: "Opens when your consent letter is accepted.",
     only: "brother",
@@ -85,6 +88,7 @@ const DEFS: StageDef[] = [
     key: "response",
     phase: "proposal",
     title: { brother: "The sister’s response", sister: "Respond to the proposal" },
+    staffTitle: { brother: "Sister’s response", sister: "Response to the proposal" },
     href: "/portal/proposal",
     lockReason: {
       brother: "Follows after you share your intention.",
@@ -102,6 +106,7 @@ const DEFS: StageDef[] = [
     key: "nuclear",
     phase: "proposal",
     title: { brother: "Nuclear introduction and your letter", sister: "Nuclear introduction" },
+    staffTitle: { brother: "Nuclear introduction and letter", sister: "Nuclear introduction" },
     href: "/portal/wedding",
     lockReason: "Follows your couple appointment.",
   },
@@ -159,15 +164,19 @@ export type StagePatch = Partial<Pick<StageView, "state" | "status" | "detail" |
  * Build a candidate's full journey. Give only the steps that have started; every
  * other step is locked and says what unlocks it.
  */
-export function buildJourney(gender: Gender, progress: Partial<Record<StageKey, StagePatch>>): StageView[] {
+export function buildJourney(
+  gender: Gender,
+  progress: Partial<Record<StageKey, StagePatch>>,
+  audience: "candidate" | "staff" = "candidate",
+): StageView[] {
   return DEFS.filter((d) => !d.only || d.only === gender).map((d) => {
     const p = progress[d.key] ?? {};
     const state = p.state ?? "locked";
     return {
       key: d.key,
       phase: PHASES[d.phase],
-      title: pick(d.title, gender),
-      href: d.href,
+      title: pick(audience === "staff" && d.staffTitle ? d.staffTitle : d.title, gender),
+      href: audience === "staff" ? undefined : d.href,
       state,
       status: p.status ?? defaultStatus[state],
       detail: p.detail,
@@ -193,3 +202,6 @@ export const STATUS = {
   appointmentRequired: "Appointment Required",
 } as const;
 
+
+/** Stage keys in journey order for a gender. */
+export const stageKeys = (gender: Gender): StageKey[] => DEFS.filter((d) => !d.only || d.only === gender).map((d) => d.key);

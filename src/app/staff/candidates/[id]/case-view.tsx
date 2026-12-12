@@ -52,7 +52,7 @@ function MoreMenu({ onPick, onHold }: { onPick: (a: MenuAction) => void; onHold:
       : { key: "hold", label: "Place on hold", hint: "Pauses reminders. A reason is required." },
     { key: "escalate", label: "Escalate to central office", hint: "Hands the case to the Central Marriage Counsellor." },
     { key: "reassign", label: "Reassign counsellor", hint: "Keeps every decision, document and message." },
-    { key: "pastor", label: "Reassign Pastor", hint: "Sends a new introduction link." },
+    { key: "pastor", label: "Reassign Pastor", hint: "Sends a new referral link." },
   ];
   return (
     <div ref={ref} className="relative">
@@ -172,7 +172,7 @@ function Overview({ record }: { record: CaseRecord }) {
   return (
     <div className="grid gap-5 md:grid-cols-2">
       {record.pastorIntro && (
-        <Section title="Pastor’s introduction" pill={{ tone: "ok", label: "Membership confirmed" }} className="md:col-span-2">
+        <Section title="Pastor’s referral" pill={{ tone: "ok", label: "Referred" }} className="md:col-span-2">
           <p className="mt-1 text-[13px] text-muted">
             {record.pastorIntro.name}, {record.pastorIntro.branch}. Submitted {record.pastorIntro.submitted}.
           </p>
@@ -193,7 +193,7 @@ function Overview({ record }: { record: CaseRecord }) {
         </Section>
       )}
       {record.appointment && (
-        <Section title="First appointment" pill={{ tone: record.appointment.tone, label: record.appointment.status }}>
+        <Section title="Initial counsellor meeting" pill={{ tone: record.appointment.tone, label: record.appointment.status }}>
           <dl className="mt-4 space-y-3 text-[14px]">
             <div>
               <dt className="text-[12.5px] text-muted">When</dt>
@@ -590,7 +590,7 @@ export function CaseView({ record, initialTab = "overview" }: { record: CaseReco
           setModal(null);
           setPastor(name);
           log(`Reassigned the Pastor to ${name}`, `Previously ${pastor}. Reason: ${reason}`);
-          setStages((s) => s.map((st) => (st.key === "pastor" && st.state !== "done" ? { ...st, state: "waiting", status: "Pending Pastor", detail: `Link sent to ${name} today` } : st)));
+          setStages((s) => s.map((st) => (st.key === "pastor" && st.state !== "done" ? { ...st, state: "waiting", status: "Awaiting Pastor", detail: `Link sent to ${name} today` } : st)));
           toast(`Reassigned. ${name} has been sent a link.`);
         }}
       />

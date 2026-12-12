@@ -15,11 +15,11 @@ const AREA_SHARE: Record<string, number> = { all: 1, "Lagos Area": 0.58, "Abuja 
 const scaled = (n: number, f: number) => Math.max(0, Math.round(n * f));
 
 const overdueTasks = [
-  { who: "Emeka Nwosu", task: "Pastor’s introduction", owner: "Pastor John Ojo", days: 9, area: "Lagos Area", href: "/staff/candidates/c4" },
-  { who: "Olumide Bankole", task: "Pastor’s introduction", owner: "Pastor Grace Bello", days: 8, area: "Lagos Area", href: "/staff/candidates/c11" },
+  { who: "Emeka Nwosu", task: "Pastor’s referral", owner: "Pastor John Ojo", days: 9, area: "Lagos Area", href: "/staff/candidates/c4" },
+  { who: "Olumide Bankole", task: "Pastor’s referral", owner: "Pastor Grace Bello", days: 8, area: "Lagos Area", href: "/staff/candidates/c11" },
   { who: "Segun Afolabi", task: "Verify email", owner: "Candidate", days: 6, area: "Lagos Area", href: "/staff/candidates/c9" },
   { who: "Halima Bako", task: "Consent letter", owner: "Candidate", days: 12, area: "Abuja Area" },
-  { who: "Kojo Asare", task: "Pastor’s introduction", owner: "Pastor Kofi Asante", days: 7, area: "Accra Area" },
+  { who: "Kojo Asare", task: "Pastor’s referral", owner: "Pastor Kofi Asante", days: 7, area: "Accra Area" },
 ];
 
 export function Reports({ scope }: { scope: ReportScope }) {
@@ -33,8 +33,8 @@ export function Reports({ scope }: { scope: ReportScope }) {
     const regs = ALL_REGISTRATIONS.map((v, i) => ({ label: MONTHS[i], value: scaled(v, f), note: i === 9 ? "to date" : undefined })).slice(-period);
     const statuses = [
       { label: "Email not verified", value: scaled(5, f) },
-      { label: "Identity check pending", value: scaled(9, f) },
-      { label: "Pastor introduction pending", value: scaled(20, f) },
+      { label: "Awaiting Pastor referral", value: scaled(20, f) },
+      { label: "Awaiting counsellor decision", value: scaled(9, f) },
       { label: "Further information required", value: scaled(4, f) },
       { label: "Validated, in progress", value: scaled(38, f) },
       { label: "In counselling", value: scaled(14, f) },
