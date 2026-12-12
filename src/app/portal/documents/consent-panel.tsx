@@ -19,10 +19,10 @@ const versionTone: Record<DocVersion["status"], Tone> = {
 const statusMeta: Record<Persona["consent"]["status"], { label: string; tone: Tone }> = {
   locked: { label: "Not Started", tone: "neutral" },
   not_uploaded: { label: "Not Uploaded", tone: "action" },
-  submitted: { label: "Submitted", tone: "wait" },
-  under_review: { label: "Under Review", tone: "wait" },
+  submitted: { label: "Consent Under Review", tone: "wait" },
+  under_review: { label: "Consent Under Review", tone: "wait" },
   accepted: { label: "Accepted", tone: "ok" },
-  reupload_required: { label: "Re-upload Required", tone: "bad" },
+  reupload_required: { label: "Returned for Correction", tone: "bad" },
 };
 
 export function ConsentPanel({ persona }: { persona: Persona }) {
@@ -45,7 +45,7 @@ export function ConsentPanel({ persona }: { persona: Persona }) {
         { version: v.length + 1, fileName: file.name, uploaded: "Just now", status: "Submitted", note: note.trim() || undefined },
       ]);
       setStatus("submitted");
-      updateStage("consent", { state: "waiting", status: "Pending Counsellor Review", detail: "New version uploaded just now" });
+      updateStage("consent", { state: "waiting", status: "Consent Under Review", detail: "New version uploaded just now", waitingOn: persona.counsellor.name });
       setFile(null);
       setNote("");
       setSending(false);

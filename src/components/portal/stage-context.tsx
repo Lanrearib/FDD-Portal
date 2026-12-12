@@ -9,7 +9,7 @@ import type { StageView } from "@/components/journey-path";
   re-derive stages from the new workflow event instead.
 */
 
-type Patch = Partial<Pick<StageView, "state" | "status" | "detail" | "lockReason" | "tone">>;
+type Patch = Partial<Pick<StageView, "state" | "status" | "detail" | "lockReason" | "tone" | "waitingOn">>;
 
 const Ctx = createContext<{ stages: StageView[]; update: (key: string, patch: Patch) => void } | null>(null);
 

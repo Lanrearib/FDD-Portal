@@ -20,19 +20,15 @@ test.describe("Public site and getting started", () => {
     await expect(page.getByText("Choose whether you are registering as a brother or a sister.")).toBeVisible();
     await page.getByText("Brother", { exact: true }).click();
     await page.getByLabel("I have prayed through this decision.").check();
-    await page.getByLabel("I have a valid photo ID to hand.").check();
-    await page.getByLabel("I have spoken to my Pastor about this.").check();
+    await page.getByLabel("I’m ready to speak to my Pastor about this.").check();
     await page.getByRole("button", { name: "Continue" }).click();
 
-    // Step 2: details, including an under-18 date of birth
+    // Step 2: contact details only; date of birth and ID wait for the full form (Update v2)
+    await expect(page.getByLabel("Date of birth")).toHaveCount(0);
     await page.getByLabel("First name").fill("Test");
     await page.getByLabel("Last name").fill("Candidate");
-    await page.getByLabel("Date of birth").fill("2012-01-01");
     await page.getByLabel("Email address").fill("test.candidate@example.com");
     await page.getByLabel("Phone number").fill("+234 803 555 0100");
-    await page.getByRole("button", { name: "Continue" }).click();
-    await expect(page.getByText("You must be 18 or older to register.")).toBeVisible();
-    await page.getByLabel("Date of birth").fill("1996-04-12");
     await page.getByRole("button", { name: "Continue" }).click();
 
     // Step 3: Area, Zone, church
@@ -46,7 +42,7 @@ test.describe("Public site and getting started", () => {
     await expect(page.getByText("No Pastor matches")).toBeVisible();
     await page.getByLabel("Search the Pastor directory").fill("Grace");
     await page.getByRole("button", { name: /Pastor Grace Bello/ }).click();
-    await page.getByLabel("My Pastor is unavailable to introduce me").check();
+    await page.getByLabel("My Pastor is unavailable to refer me").check();
     await page.getByRole("button", { name: "Continue" }).click();
     await expect(page.getByText("Tell us why your Pastor is unavailable.")).toBeVisible();
     await page.getByLabel("Why is your Pastor unavailable?").selectOption("On leave");
@@ -59,7 +55,7 @@ test.describe("Public site and getting started", () => {
     await page.getByLabel(/registering doesn’t approve me/).check();
     await page.getByRole("button", { name: "Continue" }).click();
 
-    // Step 6: the introduction goes to the Zonal Pastor, standing in
+    // Step 6: the referral link goes to the Zonal Pastor, standing in
     await expect(page.getByText("Pastor Michael Ade", { exact: true }).first()).toBeVisible();
     await expect(page.getByText(/Standing in for Pastor Grace Bello/)).toBeVisible();
     await page.getByRole("button", { name: "Create my profile" }).click();
@@ -72,6 +68,7 @@ test.describe("Public site and getting started", () => {
     await page.getByLabel("Digit 1 of 6").fill("246810");
     await page.getByRole("button", { name: "Verify email" }).click();
     await expect(page.getByRole("heading", { name: /Your profile is ready/ })).toBeVisible();
+    await expect(page.getByText("Next: speak to your Pastor.")).toBeVisible();
   });
 
   test("couple counselling form lists every missing field", async ({ page }) => {

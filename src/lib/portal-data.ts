@@ -1,13 +1,16 @@
 /*
-  Candidate portal mock data: four personas covering the main journey states.
-  In production these views are derived from workflow events (PRD §6.4: progress
-  comes from recorded events and approvals, never from the candidate ticking boxes).
+  Candidate portal mock data: personas covering the journey in the order set by the
+  Marriage Counsellor review (Update v2): Pastor referral, initial counsellor meeting and
+  approval come before the full form. In production these views are derived from
+  workflow events (PRD §6.4), never from the candidate ticking boxes.
 */
 
 import type { StageView } from "@/components/journey-path";
 import type { Tone } from "@/components/ui";
+import { buildJourney, done, STATUS } from "./journey";
+import { formatDay, weddingMilestones } from "./milestones";
 
-export type PersonaId = "new" | "tunde" | "daniel" | "zainab" | "kunle";
+export type PersonaId = "new" | "funke" | "chiamaka" | "adaeze" | "tunde" | "daniel" | "zainab" | "kunle";
 
 export interface NextAction {
   tone: Tone;
@@ -16,7 +19,7 @@ export interface NextAction {
   title: string;
   body: string;
   quote?: { text: string; author: string; when: string };
-  primary: { label: string; href: string; icon: "upload" | "reply" | "calendar" | "heart" | "id" };
+  primary: { label: string; href: string; icon: "upload" | "reply" | "calendar" | "heart" | "id" | "pastor" | "form" | "clock" };
   secondary?: { label: string; href: string };
   footnote?: string;
 }
@@ -84,6 +87,9 @@ export interface Session {
   note?: string;
 }
 
+/** The counsellor's decision after the initial meeting (Update v2 §3). */
+export type DecisionOutcome = "not_yet" | "awaiting" | "approved" | "further" | "not_approved";
+
 export interface Persona {
   id: PersonaId;
   name: string;
@@ -101,10 +107,22 @@ export interface Persona {
   profileConfirmed: string;
   overallStatus: { label: string; tone: Tone };
   counsellor: { name: string; office: string; address: string };
-  pastor: { name: string; church: string; status: string; tone: Tone };
+  pastor: {
+    name: string;
+    church: string;
+    status: string;
+    tone: Tone;
+    /** Referral to the Marriage Counsellor (Update v2 §2.1 step 2). */
+    referral: { state: "awaiting" | "referred"; linkSent: string; opened?: string; referredOn?: string };
+  };
   stages: StageView[];
-  currentStage: number;
-  summary: string;
+  decision: { outcome: DecisionOutcome; when?: string; note?: string };
+  /** The full registration form: locked until the counsellor approves (Update v2 §2.1 step 5). */
+  form: { status: "locked" | "available" | "submitted"; submittedOn?: string };
+  /** Shown at the top of Home when something has just opened up. */
+  notice?: { title: string; body: string; href: string; cta: string };
+  /** Confirmed wedding date, ISO day; the anchor for date-driven milestones. */
+  weddingDate?: string;
   next: NextAction;
   checks: Check[];
   appointment: AppointmentView | null;
@@ -135,7 +153,7 @@ const counsellor = {
   address: "14 Allen Avenue, Ikeja",
 };
 
-/* ---------------- Femi: just registered ---------------- */
+/* ---------------- Femi: waiting for his Pastor's referral ---------------- */
 
 const femi: Persona = {
   id: "new",
@@ -146,60 +164,272 @@ const femi: Persona = {
   proposalRef: "APP-26-0431",
   email: "femi.adeola@example.com",
   phone: "+234 803 555 0178",
-  dob: "2 June 1997",
+  dob: "",
   church: "Ogba",
   zone: "Ikeja Zone",
   area: "Lagos Area",
   registered: "15 Oct 2026",
   profileConfirmed: "15 Oct 2026",
-  overallStatus: { label: "Identity Verification Pending", tone: "wait" },
+  overallStatus: { label: STATUS.awaitingPastor, tone: "wait" },
   counsellor,
-  pastor: { name: "Pastor Grace Bello", church: "Ogba", status: "Link sent today", tone: "wait" },
-  currentStage: 1,
-  summary: "Stage 2 of 8: Verify your identity",
-  stages: [
-    { key: "account", title: "Create your account", state: "done", status: "Completed", detail: "Email verified today", href: "/portal/profile" },
-    { key: "identity", title: "Verify your identity", state: "action", status: "Awaiting Candidate", detail: "Upload a photo ID", href: "/portal/identity" },
-    { key: "pastor", title: "Pastor's introduction", state: "waiting", status: "Pending Pastor", detail: "Link sent to Pastor Grace Bello today" },
-    { key: "appointment", title: "Meet your counsellor", state: "locked", status: "Not Started", lockReason: "Opens when your identity and your Pastor’s introduction are confirmed." },
-    { key: "consent", title: "Parental consent letter", state: "locked", status: "Not Started", lockReason: "Opens after your Pastor’s introduction." },
-    { key: "intention", title: "Share your intention with the sister", state: "locked", status: "Not Started", lockReason: "Opens when your consent letter is accepted and your first appointment is complete." },
-    { key: "response", title: "The sister's response", state: "locked", status: "Not Started", lockReason: "Opens after you confirm you have shared your intention." },
-    { key: "counselling", title: "Counselling and church guidelines", state: "locked", status: "Not Started", lockReason: "Opens once the sister accepts the proposal." },
-  ],
+  pastor: {
+    name: "Pastor Grace Bello",
+    church: "Ogba",
+    status: "Link sent today",
+    tone: "wait",
+    referral: { state: "awaiting", linkSent: "Today, 10:16" },
+  },
+  stages: buildJourney("brother", {
+    pastor: { state: "waiting", status: STATUS.awaitingPastor, detail: "Referral link sent to Pastor Grace Bello today", waitingOn: "Pastor Grace Bello" },
+  }),
+  decision: { outcome: "not_yet" },
+  form: { status: "locked" },
   next: {
-    tone: "action",
-    status: "Awaiting Candidate",
-    title: "Verify your identity",
-    body: "Upload a clear photo of your passport, national ID card, driver’s licence or voter’s card. A counsellor checks it, usually within two working days.",
-    primary: { label: "Upload your ID", href: "/portal/identity", icon: "id" },
-    secondary: { label: "What counts as valid ID?", href: "/portal/identity" },
-    footnote: "Your Pastor’s introduction happens at the same time, so you don’t need to wait for it.",
+    tone: "wait",
+    status: STATUS.awaitingPastor,
+    title: "Speak to Pastor Grace Bello",
+    body: "Your Pastor has a private link to refer you to the Marriage Counsellor. Once they have, you’ll book an initial meeting with Sis. Ngozi Okafor. There’s nothing else to fill in yet.",
+    primary: { label: "See your referral", href: "/portal/pastor", icon: "pastor" },
+    secondary: { label: "Ask a question", href: "/portal/messages" },
+    footnote: "The full registration form opens after the counsellor approves you to proceed.",
   },
   checks: [
-    { label: "Email address", meta: "Verified today", tone: "ok", state: "done" },
-    { label: "Identity", meta: "Not started", tone: "action", state: "action" },
-    { label: "Pastor Grace Bello", meta: "Ogba, introduction link sent today", tone: "wait", state: "pending" },
+    { label: "Pastor Grace Bello", meta: "Referral link sent today", tone: "wait", state: "pending" },
+    { label: "Initial counsellor meeting", meta: "Opens after your referral", tone: "neutral", state: "pending" },
+    { label: "Approval to proceed", meta: "After your initial meeting", tone: "neutral", state: "pending" },
   ],
   appointment: null,
   identity: { status: "not_started" },
-  consent: { status: "locked", lockReason: "Opens after your Pastor’s introduction.", versions: [] },
+  consent: { status: "locked", lockReason: "Opens when your registration form is complete.", versions: [] },
   updates: [
-    { icon: "mail", tone: "neutral", title: "Introduction link sent to your Pastor", body: "Pastor Grace Bello has a private link to introduce you.", when: "Today, 10:16" },
+    { icon: "mail", tone: "neutral", title: "Referral link sent to your Pastor", body: "Pastor Grace Bello has a private link to refer you to the Marriage Counsellor.", when: "Today, 10:16" },
     { icon: "check", tone: "ok", title: "Email verified", body: "femi.adeola@example.com", when: "Today, 10:15" },
-    { icon: "shield", tone: "neutral", title: "Profile created", body: "Your reference is FD-8N2K4R.", when: "Today, 10:12" },
+    { icon: "shield", tone: "neutral", title: "Account created", body: "Your reference is FD-8N2K4R.", when: "Today, 10:12" },
   ],
   messages: [
     {
       id: "m1",
       from: "counsellor",
       author: "Sis. Ngozi Okafor",
-      body: "Welcome, Femi. I’m the marriage counsellor for Ikeja Zone and I’ll walk with you through each stage. Start by verifying your identity, and write to me here if anything is unclear.",
+      body: "Welcome, Femi. I’m the marriage counsellor for Ikeja Zone. Once Pastor Grace Bello refers you, we’ll meet for an initial conversation. Write to me here if anything is unclear.",
       when: "Today, 10:20",
     },
   ],
   unread: 1,
-  proposal: { kind: "locked", reason: "You can share your intention once your consent letter is accepted and your first appointment is complete." },
+  proposal: { kind: "locked", reason: "You can share your intention once your consent letter is accepted." },
+  history: [],
+};
+
+/* ---------------- Funke: referred, must book her initial meeting ---------------- */
+
+const funke: Persona = {
+  id: "funke",
+  name: "Funke Adebayo",
+  firstName: "Funke",
+  gender: "sister",
+  profileRef: "FD-2X6N8R",
+  proposalRef: "APP-26-0409",
+  email: "funke.adebayo@example.com",
+  phone: "+234 807 555 0151",
+  dob: "",
+  church: "Ogba",
+  zone: "Ikeja Zone",
+  area: "Lagos Area",
+  registered: "10 Oct 2026",
+  profileConfirmed: "10 Oct 2026",
+  overallStatus: { label: STATUS.appointmentRequiredCounsellor, tone: "action" },
+  counsellor,
+  pastor: {
+    name: "Pastor Grace Bello",
+    church: "Ogba",
+    status: "Referred you on 13 Oct",
+    tone: "ok",
+    referral: { state: "referred", linkSent: "10 Oct, 18:02", opened: "12 Oct, 07:40", referredOn: "13 Oct, 08:15" },
+  },
+  stages: buildJourney("sister", {
+    pastor: done("Pastor Grace Bello referred you on 13 Oct"),
+    meeting: { state: "action", status: STATUS.appointmentRequiredCounsellor, detail: "Book a time with Sis. Ngozi Okafor" },
+  }),
+  decision: { outcome: "not_yet" },
+  form: { status: "locked" },
+  next: {
+    tone: "action",
+    status: STATUS.appointmentRequiredCounsellor,
+    title: "Book your initial meeting with Sis. Ngozi Okafor",
+    body: "Pastor Grace Bello has referred you to the Marriage Counsellor. Choose a time for a first conversation; the counsellor will ask a few preliminary questions.",
+    primary: { label: "Book a meeting", href: "/portal/appointment", icon: "calendar" },
+    secondary: { label: "Ask a question", href: "/portal/messages" },
+    footnote: "If none of the open times suit you, you can send your preferred times instead.",
+  },
+  checks: [
+    { label: "Pastor Grace Bello", meta: "Referred you on 13 Oct", tone: "ok", state: "done" },
+    { label: "Initial counsellor meeting", meta: "Book a time", tone: "action", state: "action" },
+    { label: "Approval to proceed", meta: "After your initial meeting", tone: "neutral", state: "pending" },
+  ],
+  appointment: { status: "required", kind: "Initial counsellor meeting", with: "Sis. Ngozi Okafor" },
+  identity: { status: "not_started" },
+  consent: { status: "locked", lockReason: "Opens when your registration form is complete.", versions: [] },
+  updates: [
+    { icon: "check", tone: "ok", title: "Your Pastor referred you", body: "Pastor Grace Bello referred you to Sis. Ngozi Okafor, the Marriage Counsellor.", when: "Mon 13 Oct, 08:15" },
+    { icon: "mail", tone: "neutral", title: "Referral link sent to your Pastor", body: "Pastor Grace Bello", when: "Fri 10 Oct, 18:02" },
+  ],
+  messages: [
+    { id: "m1", from: "counsellor", author: "Sis. Ngozi Okafor", body: "Hello Funke, Pastor Grace Bello has referred you to me. Please book a time for our first conversation.", when: "13 Oct, 09:00" },
+  ],
+  unread: 1,
+  proposal: { kind: "locked", reason: "You can respond to a proposal once your consent letter is accepted." },
+  history: [],
+};
+
+/* ---------------- Chiamaka: met the counsellor, waiting for the decision ---------------- */
+
+const chiamaka: Persona = {
+  id: "chiamaka",
+  name: "Chiamaka Eze",
+  firstName: "Chiamaka",
+  gender: "sister",
+  profileRef: "FD-3M8T2W",
+  proposalRef: "APP-26-0428",
+  email: "chiamaka.eze@example.com",
+  phone: "+234 806 555 0190",
+  dob: "",
+  church: "Ogba",
+  zone: "Ikeja Zone",
+  area: "Lagos Area",
+  registered: "6 Oct 2026",
+  profileConfirmed: "6 Oct 2026",
+  overallStatus: { label: STATUS.awaitingDecision, tone: "wait" },
+  counsellor,
+  pastor: {
+    name: "Pastor Grace Bello",
+    church: "Ogba",
+    status: "Referred you on 8 Oct",
+    tone: "ok",
+    referral: { state: "referred", linkSent: "6 Oct, 20:11", opened: "7 Oct, 06:52", referredOn: "8 Oct, 07:30" },
+  },
+  stages: buildJourney("sister", {
+    pastor: done("Pastor Grace Bello referred you on 8 Oct"),
+    meeting: done("Held yesterday with Sis. Ngozi Okafor"),
+    decision: { state: "waiting", status: STATUS.awaitingDecision, detail: "Usually within two working days", waitingOn: "Sis. Ngozi Okafor" },
+  }),
+  decision: { outcome: "awaiting" },
+  form: { status: "locked" },
+  next: {
+    tone: "wait",
+    status: STATUS.awaitingDecision,
+    title: "Sis. Ngozi Okafor is considering your initial meeting",
+    body: "Thank you for meeting yesterday. The counsellor will record whether you can proceed. You’ll hear by email and here; there’s nothing you need to do in the meantime.",
+    primary: { label: "See the decision step", href: "/portal/decision", icon: "clock" },
+    secondary: { label: "Message your counsellor", href: "/portal/messages" },
+  },
+  checks: [
+    { label: "Pastor Grace Bello", meta: "Referred you on 8 Oct", tone: "ok", state: "done" },
+    { label: "Initial counsellor meeting", meta: "Held yesterday", tone: "ok", state: "done" },
+    { label: "Approval to proceed", meta: "Awaiting the counsellor", tone: "wait", state: "pending" },
+  ],
+  appointment: {
+    status: "completed",
+    kind: "Initial counsellor meeting",
+    day: "14",
+    month: "Oct",
+    weekday: "Tue",
+    dateLabel: "Tuesday 14 October",
+    time: "10:00 to 10:45",
+    mode: "In person",
+    location: "Ikeja Zone Family Office",
+    with: "Sis. Ngozi Okafor",
+  },
+  identity: { status: "not_started" },
+  consent: { status: "locked", lockReason: "Opens when your registration form is complete.", versions: [] },
+  updates: [
+    { icon: "calendar", tone: "ok", title: "Initial meeting held", body: "With Sis. Ngozi Okafor.", when: "Tue 14 Oct, 10:50" },
+    { icon: "check", tone: "ok", title: "Your Pastor referred you", body: "Pastor Grace Bello referred you to the Marriage Counsellor.", when: "Wed 8 Oct, 07:30" },
+  ],
+  messages: [
+    { id: "m1", from: "counsellor", author: "Sis. Ngozi Okafor", body: "Thank you for coming in today, Chiamaka. I’ll be in touch shortly about next steps.", when: "14 Oct, 11:02" },
+  ],
+  unread: 0,
+  proposal: { kind: "locked", reason: "You can respond to a proposal once your consent letter is accepted." },
+  history: [],
+};
+
+/* ---------------- Adaeze: approved; the full form has just opened ---------------- */
+
+const adaeze: Persona = {
+  id: "adaeze",
+  name: "Adaeze Obi",
+  firstName: "Adaeze",
+  gender: "sister",
+  profileRef: "FD-5D7F3A",
+  proposalRef: "APP-26-0421",
+  email: "adaeze.obi@example.com",
+  phone: "+234 803 555 0199",
+  dob: "",
+  church: "Ikeja Central",
+  zone: "Ikeja Zone",
+  area: "Lagos Area",
+  registered: "1 Oct 2026",
+  profileConfirmed: "1 Oct 2026",
+  overallStatus: { label: STATUS.formAvailable, tone: "action" },
+  counsellor,
+  pastor: {
+    name: "Pastor Samuel Adeyemi",
+    church: "Ikeja Central",
+    status: "Referred you on 3 Oct",
+    tone: "ok",
+    referral: { state: "referred", linkSent: "1 Oct, 19:40", opened: "2 Oct, 08:05", referredOn: "3 Oct, 09:10" },
+  },
+  stages: buildJourney("sister", {
+    pastor: done("Pastor Samuel Adeyemi referred you on 3 Oct"),
+    meeting: done("Held 9 Oct with Sis. Ngozi Okafor"),
+    decision: done("Approved to proceed on 13 Oct"),
+    form: { state: "action", status: STATUS.formAvailable, detail: "Your details and a photo ID" },
+  }),
+  decision: { outcome: "approved", when: "13 Oct", note: "Lovely to meet you, Adaeze. You’re approved to proceed; the full form is now open." },
+  form: { status: "available" },
+  notice: {
+    title: "Your full registration form is now open",
+    body: "Sis. Ngozi Okafor approved you to proceed on 13 October.",
+    href: "/portal/form",
+    cta: "Open the form",
+  },
+  next: {
+    tone: "action",
+    status: STATUS.formAvailable,
+    title: "Complete your full registration form",
+    body: "The counsellor approved you to proceed, so the full form is open. It asks for your remaining personal details and a photo ID, and takes about ten minutes.",
+    primary: { label: "Open the form", href: "/portal/form", icon: "form" },
+    secondary: { label: "Ask a question", href: "/portal/messages" },
+    footnote: "Your answers are saved as you go.",
+  },
+  checks: [
+    { label: "Pastor Samuel Adeyemi", meta: "Referred you on 3 Oct", tone: "ok", state: "done" },
+    { label: "Initial counsellor meeting", meta: "Held 9 Oct", tone: "ok", state: "done" },
+    { label: "Approval to proceed", meta: "Approved 13 Oct", tone: "ok", state: "done" },
+  ],
+  appointment: {
+    status: "completed",
+    kind: "Initial counsellor meeting",
+    day: "9",
+    month: "Oct",
+    weekday: "Thu",
+    dateLabel: "Thursday 9 October",
+    time: "14:00 to 14:45",
+    mode: "Video call",
+    with: "Sis. Ngozi Okafor",
+  },
+  identity: { status: "not_started" },
+  consent: { status: "locked", lockReason: "Opens when your registration form is complete.", versions: [] },
+  updates: [
+    { icon: "check", tone: "ok", title: "Approved to proceed", body: "Sis. Ngozi Okafor approved you after your initial meeting. The full form is open.", when: "Mon 13 Oct, 16:40" },
+    { icon: "calendar", tone: "ok", title: "Initial meeting held", body: "Video call with Sis. Ngozi Okafor.", when: "Thu 9 Oct, 14:50" },
+    { icon: "check", tone: "ok", title: "Your Pastor referred you", body: "Pastor Samuel Adeyemi referred you to the Marriage Counsellor.", when: "Fri 3 Oct, 09:10" },
+  ],
+  messages: [
+    { id: "m1", from: "counsellor", author: "Sis. Ngozi Okafor", body: "Lovely to meet you, Adaeze. You’re approved to proceed; the full form is now open in your portal.", when: "13 Oct, 16:42" },
+  ],
+  unread: 1,
+  proposal: { kind: "locked", reason: "You can respond to a proposal once your consent letter is accepted." },
   history: [],
 };
 
@@ -222,19 +452,22 @@ const tunde: Persona = {
   profileConfirmed: "27 Sep 2026",
   overallStatus: { label: "Validated", tone: "ok" },
   counsellor,
-  pastor: { name: "Pastor Samuel Adeyemi", church: "Ikeja Central", status: "Confirmed 2 Oct", tone: "ok" },
-  currentStage: 4,
-  summary: "Stage 5 of 8: Parental consent letter",
-  stages: [
-    { key: "account", title: "Create your account", state: "done", status: "Completed", detail: "Email verified on 28 Sep", href: "/portal/profile" },
-    { key: "identity", title: "Verify your identity", state: "done", status: "Completed", detail: "National ID card verified on 30 Sep", href: "/portal/identity" },
-    { key: "pastor", title: "Pastor's introduction", state: "done", status: "Completed", detail: "Pastor Samuel Adeyemi confirmed you on 2 Oct" },
-    { key: "appointment", title: "Meet your counsellor", state: "waiting", status: "Appointment Scheduled", detail: "Thu 23 Oct at 10:00 with Sis. Ngozi Okafor", href: "/portal/appointment" },
-    { key: "consent", title: "Parental consent letter", state: "returned", status: "Returned for Correction", detail: "Signature missing. Upload a new letter by Tue 21 Oct.", href: "/portal/documents" },
-    { key: "intention", title: "Share your intention with the sister", state: "locked", status: "Not Started", lockReason: "Opens when your consent letter is accepted and your first appointment is complete." },
-    { key: "response", title: "The sister's response", state: "locked", status: "Not Started", lockReason: "Opens after you confirm you have shared your intention." },
-    { key: "counselling", title: "Counselling and church guidelines", state: "locked", status: "Not Started", lockReason: "Opens once the sister accepts the proposal." },
-  ],
+  pastor: {
+    name: "Pastor Samuel Adeyemi",
+    church: "Ikeja Central",
+    status: "Referred you on 29 Sep",
+    tone: "ok",
+    referral: { state: "referred", linkSent: "27 Sep, 18:36", opened: "28 Sep, 07:10", referredOn: "29 Sep, 08:15" },
+  },
+  stages: buildJourney("brother", {
+    pastor: done("Pastor Samuel Adeyemi referred you on 29 Sep"),
+    meeting: done("Held 2 Oct with Sis. Ngozi Okafor"),
+    decision: done("Approved to proceed on 2 Oct"),
+    form: done("Submitted 3 Oct, photo ID verified"),
+    consent: { state: "returned", status: STATUS.returned, detail: "Signature missing. Upload a new letter by Tue 21 Oct." },
+  }),
+  decision: { outcome: "approved", when: "2 Oct" },
+  form: { status: "submitted", submittedOn: "3 Oct" },
   next: {
     tone: "bad",
     status: "Returned for Correction",
@@ -251,22 +484,21 @@ const tunde: Persona = {
     footnote: "PDF, JPG or PNG, up to 5 MB",
   },
   checks: [
-    { label: "Email address", meta: "Verified 28 Sep", tone: "ok", state: "done" },
-    { label: "Identity", meta: "Verified 30 Sep", tone: "ok", state: "done" },
-    { label: "Pastor Samuel Adeyemi", meta: "Ikeja Central, confirmed 2 Oct", tone: "ok", state: "done" },
+    { label: "Pastor Samuel Adeyemi", meta: "Referred you on 29 Sep", tone: "ok", state: "done" },
+    { label: "Initial counsellor meeting", meta: "Held 2 Oct", tone: "ok", state: "done" },
+    { label: "Approval to proceed", meta: "Approved 2 Oct", tone: "ok", state: "done" },
   ],
   appointment: {
-    status: "scheduled",
-    kind: "First appointment",
-    day: "23",
+    status: "completed",
+    kind: "Initial counsellor meeting",
+    day: "2",
     month: "Oct",
     weekday: "Thu",
-    dateLabel: "Thursday 23 October",
+    dateLabel: "Thursday 2 October",
     time: "10:00 to 10:45",
     mode: "In person",
     location: "Ikeja Zone Family Office, 14 Allen Avenue",
     with: "Sis. Ngozi Okafor",
-    note: "Bring your photo ID. The session is about 45 minutes.",
   },
   identity: { status: "verified", docType: "National ID card", when: "30 Sep" },
   consent: {
@@ -283,18 +515,18 @@ const tunde: Persona = {
   },
   updates: [
     { icon: "alert", tone: "bad", title: "Consent letter returned", body: "Sis. Ngozi Okafor asked for a signed and dated copy.", when: "Tue 14 Oct, 16:20" },
-    { icon: "calendar", tone: "info", title: "Appointment confirmed", body: "Thu 23 Oct at 10:00, Ikeja Zone Family Office.", when: "Fri 10 Oct, 11:05" },
     { icon: "file", tone: "neutral", title: "You uploaded your consent letter", body: "consent-letter-bakare.pdf, version 1", when: "Mon 6 Oct, 19:42" },
-    { icon: "shield", tone: "ok", title: "Pastor’s introduction received", body: "Pastor Samuel Adeyemi confirmed your membership.", when: "Thu 2 Oct, 08:15" },
+    { icon: "check", tone: "ok", title: "Registration form submitted", body: "Your photo ID was verified.", when: "Fri 3 Oct, 20:10" },
+    { icon: "check", tone: "ok", title: "Approved to proceed", body: "Sis. Ngozi Okafor approved you after your initial meeting.", when: "Thu 2 Oct, 11:05" },
   ],
   messages: [
     { id: "m1", from: "counsellor", author: "Sis. Ngozi Okafor", body: "Welcome, Tunde. I’m the marriage counsellor for Ikeja Zone. Write to me here whenever you have a question.", when: "27 Sep, 18:40" },
-    { id: "m2", from: "system", author: "Portal", body: "Your appointment is confirmed for Thursday 23 October at 10:00.", when: "10 Oct, 11:05" },
+    { id: "m2", from: "system", author: "Portal", body: "You’re approved to proceed. Your full registration form is open.", when: "2 Oct, 11:05" },
     { id: "m3", from: "counsellor", author: "Sis. Ngozi Okafor", body: "Thank you for sending your consent letter. It needs your parents’ signatures and the date it was written. A photo of the signed page is fine.", when: "14 Oct, 16:20" },
-    { id: "m4", from: "counsellor", author: "Sis. Ngozi Okafor", body: "Also, please bring your photo ID to our appointment on the 23rd.", when: "14 Oct, 16:22" },
+    { id: "m4", from: "counsellor", author: "Sis. Ngozi Okafor", body: "Once it’s accepted, you’ll be able to share your intention with the sister.", when: "14 Oct, 16:22" },
   ],
   unread: 2,
-  proposal: { kind: "locked", reason: "You can share your intention once your consent letter is accepted and your first appointment is complete." },
+  proposal: { kind: "locked", reason: "You can share your intention once your consent letter is accepted." },
   history: [],
 };
 
@@ -317,19 +549,23 @@ const daniel: Persona = {
   profileConfirmed: "22 Sep 2026",
   overallStatus: { label: "Validated", tone: "ok" },
   counsellor,
-  pastor: { name: "Pastor Samuel Adeyemi", church: "Ikeja Central", status: "Confirmed 25 Sep", tone: "ok" },
-  currentStage: 5,
-  summary: "Stage 6 of 8: Share your intention",
-  stages: [
-    { key: "account", title: "Create your account", state: "done", status: "Completed", detail: "Email verified on 22 Sep", href: "/portal/profile" },
-    { key: "identity", title: "Verify your identity", state: "done", status: "Completed", detail: "Passport verified on 24 Sep", href: "/portal/identity" },
-    { key: "pastor", title: "Pastor's introduction", state: "done", status: "Completed", detail: "Pastor Samuel Adeyemi confirmed you on 25 Sep" },
-    { key: "appointment", title: "Meet your counsellor", state: "done", status: "Completed", detail: "Held 9 Oct", href: "/portal/appointment" },
-    { key: "consent", title: "Parental consent letter", state: "done", status: "Completed", detail: "Version 2 accepted today", href: "/portal/documents" },
-    { key: "intention", title: "Share your intention with the sister", state: "action", status: "Awaiting Candidate", detail: "Share your code and confirm", href: "/portal/proposal" },
-    { key: "response", title: "The sister's response", state: "locked", status: "Not Started", lockReason: "Opens after you confirm you have shared your intention." },
-    { key: "counselling", title: "Counselling and church guidelines", state: "locked", status: "Not Started", lockReason: "Opens once the sister accepts the proposal." },
-  ],
+  pastor: {
+    name: "Pastor Samuel Adeyemi",
+    church: "Ikeja Central",
+    status: "Referred you on 24 Sep",
+    tone: "ok",
+    referral: { state: "referred", linkSent: "22 Sep, 18:31", opened: "23 Sep, 06:58", referredOn: "24 Sep, 09:12" },
+  },
+  stages: buildJourney("brother", {
+    pastor: done("Pastor Samuel Adeyemi referred you on 24 Sep"),
+    meeting: done("Held 26 Sep"),
+    decision: done("Approved to proceed on 26 Sep"),
+    form: done("Submitted 27 Sep, passport verified"),
+    consent: done("Version 2 accepted today"),
+    intention: { state: "action", status: "Awaiting Candidate", detail: "Share your code and confirm" },
+  }),
+  decision: { outcome: "approved", when: "26 Sep" },
+  form: { status: "submitted", submittedOn: "27 Sep" },
   next: {
     tone: "action",
     status: "Awaiting Candidate",
@@ -339,17 +575,17 @@ const daniel: Persona = {
     secondary: { label: "Ask your counsellor first", href: "/portal/messages" },
   },
   checks: [
-    { label: "Email address", meta: "Verified 22 Sep", tone: "ok", state: "done" },
-    { label: "Identity", meta: "Verified 24 Sep", tone: "ok", state: "done" },
-    { label: "Pastor Samuel Adeyemi", meta: "Ikeja Central, confirmed 25 Sep", tone: "ok", state: "done" },
+    { label: "Pastor Samuel Adeyemi", meta: "Referred you on 24 Sep", tone: "ok", state: "done" },
+    { label: "Initial counsellor meeting", meta: "Held 26 Sep", tone: "ok", state: "done" },
+    { label: "Approval to proceed", meta: "Approved 26 Sep", tone: "ok", state: "done" },
   ],
   appointment: {
     status: "completed",
-    kind: "First appointment",
-    day: "9",
-    month: "Oct",
-    weekday: "Thu",
-    dateLabel: "Thursday 9 October",
+    kind: "Initial counsellor meeting",
+    day: "26",
+    month: "Sep",
+    weekday: "Fri",
+    dateLabel: "Friday 26 September",
     time: "11:00 to 11:45",
     mode: "In person",
     location: "Ikeja Zone Family Office",
@@ -366,7 +602,7 @@ const daniel: Persona = {
   updates: [
     { icon: "check", tone: "ok", title: "Consent letter accepted", body: "Version 2, reviewed by Sis. Ngozi Okafor.", when: "Today, 14:05" },
     { icon: "file", tone: "neutral", title: "You uploaded your consent letter", body: "consent-letter-okoro-v2.pdf, version 2", when: "Today, 09:41" },
-    { icon: "calendar", tone: "ok", title: "First appointment completed", body: "With Sis. Ngozi Okafor.", when: "Thu 9 Oct, 11:50" },
+    { icon: "check", tone: "ok", title: "Approved to proceed", body: "After your initial meeting with Sis. Ngozi Okafor.", when: "Fri 26 Sep, 11:50" },
   ],
   messages: [
     { id: "m1", from: "counsellor", author: "Sis. Ngozi Okafor", body: "Hello Daniel, thank you for your consent letter. It needs to be dated before I can accept it. Please upload a dated copy when you can.", when: "8 Oct, 14:02" },
@@ -397,18 +633,23 @@ const zainab: Persona = {
   profileConfirmed: "22 Sep 2026",
   overallStatus: { label: "Validated", tone: "ok" },
   counsellor,
-  pastor: { name: "Pastor Michael Ade", church: "Ikeja Central", status: "Confirmed 26 Sep", tone: "ok" },
-  currentStage: 5,
-  summary: "Stage 6 of 7: Respond to the proposal",
-  stages: [
-    { key: "account", title: "Create your account", state: "done", status: "Completed", detail: "Profile reviewed on 22 Sep", href: "/portal/profile" },
-    { key: "identity", title: "Verify your identity", state: "done", status: "Completed", detail: "Passport verified, carried over from your profile", href: "/portal/identity" },
-    { key: "pastor", title: "Pastor's introduction", state: "done", status: "Completed", detail: "Pastor Michael Ade confirmed you on 26 Sep" },
-    { key: "appointment", title: "Meet your counsellor", state: "done", status: "Completed", detail: "Held 7 Oct", href: "/portal/appointment" },
-    { key: "consent", title: "Parental consent letter", state: "done", status: "Completed", detail: "Accepted 11 Oct", href: "/portal/documents" },
-    { key: "response", title: "Respond to the proposal", state: "action", status: "Awaiting Candidate", detail: "Ibrahim shared his intention on 12 Oct", href: "/portal/proposal" },
-    { key: "counselling", title: "Counselling and church guidelines", state: "locked", status: "Not Started", lockReason: "Opens if you accept the proposal." },
-  ],
+  pastor: {
+    name: "Pastor Michael Ade",
+    church: "Ikeja Central",
+    status: "Referred you on 24 Sep",
+    tone: "ok",
+    referral: { state: "referred", linkSent: "22 Sep, 12:01", opened: "23 Sep, 18:20", referredOn: "24 Sep, 09:30" },
+  },
+  stages: buildJourney("sister", {
+    pastor: done("Pastor Michael Ade referred you on 24 Sep"),
+    meeting: done("Held 29 Sep"),
+    decision: done("Approved to proceed on 29 Sep"),
+    form: done("Reviewed 30 Sep, passport carried over"),
+    consent: done("Accepted 11 Oct"),
+    response: { state: "action", status: "Awaiting Candidate", detail: "Ibrahim shared his intention on 12 Oct" },
+  }),
+  decision: { outcome: "approved", when: "29 Sep" },
+  form: { status: "submitted", submittedOn: "30 Sep" },
   next: {
     tone: "action",
     status: "Awaiting Candidate",
@@ -419,17 +660,17 @@ const zainab: Persona = {
     footnote: "Your response is final for this proposal and is shared with Ibrahim through the department.",
   },
   checks: [
-    { label: "Email address", meta: "Verified, profile reviewed 22 Sep", tone: "ok", state: "done" },
-    { label: "Identity", meta: "Passport, verified March 2025", tone: "ok", state: "done" },
-    { label: "Pastor Michael Ade", meta: "Ikeja Central, confirmed 26 Sep", tone: "ok", state: "done" },
+    { label: "Pastor Michael Ade", meta: "Referred you on 24 Sep", tone: "ok", state: "done" },
+    { label: "Initial counsellor meeting", meta: "Held 29 Sep", tone: "ok", state: "done" },
+    { label: "Approval to proceed", meta: "Approved 29 Sep", tone: "ok", state: "done" },
   ],
   appointment: {
     status: "completed",
-    kind: "First appointment",
-    day: "7",
-    month: "Oct",
-    weekday: "Tue",
-    dateLabel: "Tuesday 7 October",
+    kind: "Initial counsellor meeting",
+    day: "29",
+    month: "Sep",
+    weekday: "Mon",
+    dateLabel: "Monday 29 September",
     time: "14:00 to 14:45",
     mode: "Video call",
     with: "Sis. Ngozi Okafor",
@@ -442,8 +683,8 @@ const zainab: Persona = {
   updates: [
     { icon: "heart", tone: "info", title: "A proposal is waiting for your response", body: "Ibrahim shared his intention and linked his proposal with code K7Q-4MZ.", when: "Sun 12 Oct, 17:02" },
     { icon: "check", tone: "ok", title: "Consent letter accepted", body: "Reviewed by Sis. Ngozi Okafor.", when: "Sat 11 Oct, 10:14" },
-    { icon: "calendar", tone: "ok", title: "First appointment completed", body: "Video call with Sis. Ngozi Okafor.", when: "Tue 7 Oct, 14:50" },
-    { icon: "shield", tone: "ok", title: "Pastor’s introduction received", body: "Pastor Michael Ade confirmed your membership.", when: "Fri 26 Sep, 09:30" },
+    { icon: "check", tone: "ok", title: "Approved to proceed", body: "After your initial meeting with Sis. Ngozi Okafor.", when: "Mon 29 Sep, 14:50" },
+    { icon: "check", tone: "ok", title: "Your Pastor referred you", body: "Pastor Michael Ade referred you to the Marriage Counsellor.", when: "Wed 24 Sep, 09:30" },
   ],
   messages: [
     { id: "m1", from: "counsellor", author: "Sis. Ngozi Okafor", body: "Welcome back, Zainab. Your new proposal has its own reference, APP-26-0397. Nothing from your earlier proposal carries into this one.", when: "22 Sep, 12:00" },
@@ -464,7 +705,10 @@ const zainab: Persona = {
   ],
 };
 
-/* ---------------- Kunle: in counselling ---------------- */
+/* ---------------- Kunle: in counselling, wedding date confirmed ---------------- */
+
+const KUNLE_WEDDING = "2026-12-05";
+const kunleMilestones = weddingMilestones(KUNLE_WEDDING);
 
 const kunle: Persona = {
   id: "kunle",
@@ -483,19 +727,35 @@ const kunle: Persona = {
   profileConfirmed: "4 Aug 2026",
   overallStatus: { label: "In Progress", tone: "info" },
   counsellor,
-  pastor: { name: "Pastor Samuel Adeyemi", church: "Ikeja Central", status: "Confirmed 8 Aug", tone: "ok" },
-  currentStage: 7,
-  summary: "Stage 8 of 8: Counselling, session 2 of 5",
-  stages: [
-    { key: "account", title: "Create your account", state: "done", status: "Completed", detail: "Email verified on 4 Aug", href: "/portal/profile" },
-    { key: "identity", title: "Verify your identity", state: "done", status: "Completed", detail: "Driver’s licence verified on 6 Aug", href: "/portal/identity" },
-    { key: "pastor", title: "Pastor's introduction", state: "done", status: "Completed", detail: "Pastor Samuel Adeyemi confirmed you on 8 Aug" },
-    { key: "appointment", title: "Meet your counsellor", state: "done", status: "Completed", detail: "Held 21 Aug", href: "/portal/appointment" },
-    { key: "consent", title: "Parental consent letter", state: "done", status: "Completed", detail: "Accepted 25 Aug", href: "/portal/documents" },
-    { key: "intention", title: "Share your intention with the sister", state: "done", status: "Completed", detail: "Confirmed 30 Aug", href: "/portal/proposal" },
-    { key: "response", title: "The sister's response", state: "done", status: "Completed", detail: "Bisi accepted on 19 Sep", href: "/portal/proposal" },
-    { key: "counselling", title: "Counselling and church guidelines", state: "waiting", status: "In Progress", detail: "Session 2 of 5 on Thu 16 Oct", href: "/portal/counselling" },
-  ],
+  pastor: {
+    name: "Pastor Samuel Adeyemi",
+    church: "Ikeja Central",
+    status: "Referred you on 6 Aug",
+    tone: "ok",
+    referral: { state: "referred", linkSent: "4 Aug, 21:00", opened: "5 Aug, 07:00", referredOn: "6 Aug, 08:30" },
+  },
+  stages: buildJourney("brother", {
+    pastor: done("Pastor Samuel Adeyemi referred you on 6 Aug"),
+    meeting: done("Held 12 Aug"),
+    decision: done("Approved to proceed on 12 Aug"),
+    form: done("Submitted 14 Aug"),
+    consent: done("Accepted 25 Aug"),
+    intention: done("Confirmed 30 Aug"),
+    response: done("Bisi accepted on 19 Sep"),
+    couple: done("Held together on 24 Sep"),
+    nuclear: done("Your letter was approved on 30 Sep"),
+    date: done(`Saturday ${formatDay(KUNLE_WEDDING, { day: "numeric", month: "long", year: "numeric" })}, confirmed on the church calendar`),
+    counselling: { state: "waiting", status: "In Progress", detail: "Session 2 of 5 tomorrow" },
+    formC: { state: "waiting", status: "Upcoming", detail: `Due ${formatDay(kunleMilestones.formC)}; the counsellor sends it`, waitingOn: "Sis. Ngozi Okafor" },
+    attire: { state: "locked", lockReason: `Videos due by ${formatDay(kunleMilestones.attire)}.` },
+    announcements: {
+      state: "locked",
+      lockReason: `Sundays ${kunleMilestones.announcementSundays.map((d) => formatDay(d, { day: "numeric", month: "short" })).join(", ")}.`,
+    },
+  }),
+  decision: { outcome: "approved", when: "12 Aug" },
+  form: { status: "submitted", submittedOn: "14 Aug" },
+  weddingDate: KUNLE_WEDDING,
   next: {
     tone: "info",
     status: "Scheduled",
@@ -506,9 +766,9 @@ const kunle: Persona = {
     footnote: "Both of you need to attend each session for it to count.",
   },
   checks: [
-    { label: "Email address", meta: "Verified 4 Aug", tone: "ok", state: "done" },
-    { label: "Identity", meta: "Verified 6 Aug", tone: "ok", state: "done" },
-    { label: "Pastor Samuel Adeyemi", meta: "Ikeja Central, confirmed 8 Aug", tone: "ok", state: "done" },
+    { label: "Pastor Samuel Adeyemi", meta: "Referred you on 6 Aug", tone: "ok", state: "done" },
+    { label: "Initial counsellor meeting", meta: "Held 12 Aug", tone: "ok", state: "done" },
+    { label: "Approval to proceed", meta: "Approved 12 Aug", tone: "ok", state: "done" },
   ],
   appointment: {
     status: "scheduled",
@@ -530,7 +790,8 @@ const kunle: Persona = {
   updates: [
     { icon: "calendar", tone: "info", title: "Session 2 confirmed", body: "Thu 16 Oct at 11:00, Ikeja Zone Family Office.", when: "Mon 6 Oct, 09:00" },
     { icon: "check", tone: "ok", title: "Session 1 signed off", body: "Foundations of a Christian marriage.", when: "Thu 2 Oct, 13:10" },
-    { icon: "heart", tone: "ok", title: "Bisi accepted your proposal", body: "Counselling has begun.", when: "Fri 19 Sep, 18:45" },
+    { icon: "calendar", tone: "ok", title: "Wedding date confirmed", body: "Saturday 5 December 2026, on the church calendar.", when: "Thu 2 Oct, 12:30" },
+    { icon: "heart", tone: "ok", title: "Bisi accepted your proposal", body: "You booked your couple appointment together.", when: "Fri 19 Sep, 18:45" },
   ],
   messages: [
     { id: "m1", from: "counsellor", author: "Sis. Ngozi Okafor", body: "Congratulations to you both. Our counselling plan has five sessions. I’ll confirm each date here.", when: "19 Sep, 19:00" },
@@ -548,5 +809,5 @@ const kunle: Persona = {
   ],
 };
 
-export const personas: Record<PersonaId, Persona> = { new: femi, tunde, daniel, zainab, kunle };
+export const personas: Record<PersonaId, Persona> = { new: femi, funke, chiamaka, adaeze, tunde, daniel, zainab, kunle };
 export const personaIds = Object.keys(personas) as PersonaId[];

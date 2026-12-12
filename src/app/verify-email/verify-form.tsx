@@ -79,13 +79,13 @@ export function VerifyForm({ email }: { email: string }) {
           </li>
           <li className="flex gap-3">
             <Check className="mt-0.5 size-4 shrink-0 text-ok" strokeWidth={2.5} aria-hidden />
-            {pastor ? `${pastor.name} has been emailed your introduction link` : "Your Pastor has been emailed your introduction link"}
+            {pastor ? `${pastor.name} has been emailed a link to refer you to the Marriage Counsellor` : "Your Pastor has been emailed a link to refer you to the Marriage Counsellor"}
           </li>
           <li className="flex gap-3">
             <span className="mt-1 ml-0.5 size-3 shrink-0 rounded-full bg-peach" aria-hidden />
             <span>
-              <span className="font-medium">Next: verify your identity.</span>{" "}
-              <span className="text-muted">It takes about two minutes with a photo ID.</span>
+              <span className="font-medium">Next: speak to your Pastor.</span>{" "}
+              <span className="text-muted">Once they refer you, you’ll book an initial meeting with the Marriage Counsellor.</span>
             </span>
           </li>
         </ul>

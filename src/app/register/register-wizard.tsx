@@ -25,10 +25,9 @@ type Journey = "brother" | "sister";
 
 interface Draft {
   journey: Journey | null;
-  ready: { prayed: boolean; id: boolean; pastor: boolean };
+  ready: { prayed: boolean; pastor: boolean };
   firstName: string;
   lastName: string;
-  dob: string;
   email: string;
   phone: string;
   areaId: string;
@@ -45,10 +44,9 @@ interface Draft {
 
 const emptyDraft: Draft = {
   journey: null,
-  ready: { prayed: false, id: false, pastor: false },
+  ready: { prayed: false, pastor: false },
   firstName: "",
   lastName: "",
-  dob: "",
   email: "",
   phone: "",
   areaId: "",
@@ -63,7 +61,7 @@ const emptyDraft: Draft = {
   terms: false,
 };
 
-const steps = ["Your journey", "About you", "Your church", "Your Pastor", "Your account", "Check and submit"] as const;
+const steps = ["Your journey", "Contact details", "Your church", "Your Pastor", "Your account", "Check and submit"] as const;
 const DRAFT_KEY = "fd-register-draft";
 
 const fallbackReasons = [
@@ -76,27 +74,15 @@ const fallbackReasons = [
 
 type Errors = Partial<Record<string, string>>;
 
-function age(dob: string) {
-  const d = new Date(dob);
-  if (Number.isNaN(d.getTime())) return -1;
-  const now = new Date();
-  let a = now.getFullYear() - d.getFullYear();
-  const m = now.getMonth() - d.getMonth();
-  if (m < 0 || (m === 0 && now.getDate() < d.getDate())) a--;
-  return a;
-}
-
 function validate(step: number, d: Draft, password: string, confirm: string): Errors {
   const e: Errors = {};
   if (step === 0) {
     if (!d.journey) e.journey = "Choose whether you are registering as a brother or a sister.";
-    if (!d.ready.prayed || !d.ready.id || !d.ready.pastor) e.ready = "Tick each item when it is true for you.";
+    if (!d.ready.prayed || !d.ready.pastor) e.ready = "Tick each item when it is true for you.";
   }
   if (step === 1) {
     if (!d.firstName.trim()) e.firstName = "Enter your first name.";
     if (!d.lastName.trim()) e.lastName = "Enter your last name.";
-    if (!d.dob) e.dob = "Enter your date of birth.";
-    else if (age(d.dob) < 18) e.dob = "You must be 18 or older to register.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) e.email = "Enter an email address like name@example.com.";
     if (d.phone.replace(/\D/g, "").length < 10) e.phone = "Enter a phone number with its country code, like +234 803 555 0142.";
   }
@@ -339,21 +325,21 @@ export function RegisterWizard() {
 
   const zonal = d.zoneId ? zonalPastorFor(d.zoneId) : undefined;
   const pastor = d.pastorId ? pastorById(d.pastorId) : undefined;
-  const introducer = d.pastorUnavailable ? zonal : pastor;
+  const referrer = d.pastorUnavailable ? zonal : pastor;
 
   const previewStages: StageView[] = [
     { key: "email", title: "Verify your email", state: step === 5 ? "action" : "locked", status: "Awaiting Candidate", detail: "We’ll send a 6-digit code", lockReason: "Right after you submit." },
-    { key: "id", title: "Verify your identity", state: "locked", status: "Not Started", lockReason: "Upload a photo ID after your email is verified." },
     {
       key: "pastor",
-      title: "Pastor’s introduction",
+      title: "Pastor referral",
       state: "locked",
       status: "Not Started",
-      lockReason: introducer
-        ? `${introducer.name} will be emailed a private link once your email is verified.`
-        : "Your Pastor is emailed a private link once your email is verified.",
+      lockReason: referrer
+        ? `${referrer.name} is emailed a private link to refer you to the Marriage Counsellor.`
+        : "Your Pastor is emailed a private link to refer you to the Marriage Counsellor.",
     },
-    { key: "appt", title: "Meet your counsellor", state: "locked", status: "Not Started", lockReason: "Booked once your checks are complete." },
+    { key: "meeting", title: "Initial counsellor meeting", state: "locked", status: "Not Started", lockReason: "Book it once your Pastor has referred you." },
+    { key: "decision", title: "Counsellor’s decision", state: "locked", status: "Not Started", lockReason: "The full registration form opens when you’re approved to proceed." },
   ];
 
   return (
@@ -364,8 +350,8 @@ export function RegisterWizard() {
         <div>
           <h2 className="t-h2">What happens after you register</h2>
           <p className="mt-2 max-w-[42ch] text-[14.5px] leading-relaxed text-ink-2">
-            Registering opens your record. You’re validated once your email, your identity and your
-            Pastor’s introduction are all confirmed.
+            This short sign-up opens your record. Your Pastor refers you to the Marriage Counsellor, you meet them, and the full
+            registration form opens once you’re approved to proceed.
           </p>
           <div className="mt-6 rounded-card bg-surface/80 p-5 ring-1 ring-white">
             <JourneyPath stages={previewStages} title="Next steps" />
@@ -389,9 +375,9 @@ export function RegisterWizard() {
         {
           [
             "Begin your marriage journey",
-            "Tell us about yourself",
+            "How can we reach you?",
             "Where do you worship?",
-            "Who will introduce you?",
+            "Who will refer you?",
             "Secure your account",
             "Check your details",
           ][step]
@@ -421,8 +407,8 @@ export function RegisterWizard() {
               onChange={(v) => set("journey", v)}
               error={errors.journey}
               options={[
-                { value: "brother", title: "Brother", description: "You will propose, after your Pastor’s introduction.", icon: <UserRound className="size-5" aria-hidden /> },
-                { value: "sister", title: "Sister", description: "You will respond, after your own Pastor’s introduction.", icon: <UsersRound className="size-5" aria-hidden /> },
+                { value: "brother", title: "Brother", description: "You will propose, after your Pastor’s referral and the counsellor’s approval.", icon: <UserRound className="size-5" aria-hidden /> },
+                { value: "sister", title: "Sister", description: "You will respond, after your own Pastor’s referral and the counsellor’s approval.", icon: <UsersRound className="size-5" aria-hidden /> },
               ]}
             />
             <fieldset className="rounded-card bg-surface p-5 ring-1 ring-line/80">
@@ -435,15 +421,10 @@ export function RegisterWizard() {
                   label="I have prayed through this decision."
                 />
                 <Checkbox
-                  checked={d.ready.id}
-                  onChange={(v) => set("ready", { ...d.ready, id: v })}
-                  label="I have a valid photo ID to hand."
-                  description="A passport, national ID card, driver’s licence or voter’s card."
-                />
-                <Checkbox
                   checked={d.ready.pastor}
                   onChange={(v) => set("ready", { ...d.ready, pastor: v })}
-                  label="I have spoken to my Pastor about this."
+                  label="I’m ready to speak to my Pastor about this."
+                  description="Your Pastor refers you to the Marriage Counsellor; it’s your first step."
                 />
               </div>
               {errors.ready && <p className="mt-3 text-[13px] font-medium text-bad">{errors.ready}</p>}
@@ -461,9 +442,6 @@ export function RegisterWizard() {
                 <Input autoComplete="family-name" value={d.lastName} onChange={(e) => set("lastName", e.target.value)} />
               </Field>
             </div>
-            <Field label="Date of birth" hint="You must be 18 or older." error={errors.dob}>
-              <Input type="date" autoComplete="bday" value={d.dob} max="2008-10-15" onChange={(e) => set("dob", e.target.value)} />
-            </Field>
             <Field label="Email address" hint="We’ll send a code here to verify it. This is also how you’ll sign in." error={errors.email}>
               <Input type="email" autoComplete="email" inputMode="email" value={d.email} onChange={(e) => set("email", e.target.value)} />
             </Field>
@@ -538,7 +516,7 @@ export function RegisterWizard() {
                 <Checkbox
                   checked={d.pastorUnavailable}
                   onChange={(v) => set("pastorUnavailable", v)}
-                  label="My Pastor is unavailable to introduce me"
+                  label="My Pastor is unavailable to refer me"
                   description="Your Zonal Pastor can stand in. Your own Pastor stays on your record."
                 />
                 {d.pastorUnavailable && (
@@ -623,15 +601,15 @@ export function RegisterWizard() {
 
         {step === 5 && (
           <div className="space-y-4">
-            {introducer && (
+            {referrer && (
               <div className="rounded-card bg-ink p-5 text-white">
-                <p className="text-[13px] text-white/70">Your introduction will be sent to</p>
+                <p className="text-[13px] text-white/70">Your referral link will be sent to</p>
                 <div className="mt-3 flex items-center gap-3">
-                  <Avatar name={introducer.name} size={44} className="ring-white/30" />
+                  <Avatar name={referrer.name} size={44} className="ring-white/30" />
                   <div>
-                    <p className="text-[16px] font-semibold">{introducer.name}</p>
+                    <p className="text-[16px] font-semibold">{referrer.name}</p>
                     <p className="text-[13px] text-white/75">
-                      {branchById(introducer.branchId)?.name}, {zoneById(introducer.zoneId)?.name}
+                      {branchById(referrer.branchId)?.name}, {zoneById(referrer.zoneId)?.name}
                     </p>
                   </div>
                 </div>
@@ -648,7 +626,6 @@ export function RegisterWizard() {
               rows={[
                 { label: "Registering as", value: d.journey === "brother" ? "Brother" : "Sister" },
                 { label: "Name", value: `${d.firstName} ${d.lastName}` },
-                { label: "Date of birth", value: d.dob && new Date(d.dob).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) },
                 { label: "Email", value: d.email },
                 { label: "Phone", value: d.phone },
               ]}

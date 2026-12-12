@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Check, Lock } from "lucide-react";
+import { Check, ChevronRight, Lock } from "lucide-react";
 import Link from "next/link";
 import { StatusPill, type Tone } from "./ui";
 
@@ -20,6 +20,8 @@ export interface StageView {
   /** Who the stage is waiting on, when it isn't the candidate. */
   waitingOn?: string;
   href?: string;
+  /** Group heading, e.g. "Getting approved". Stages with phases render grouped. */
+  phase?: string;
 }
 
 const stateTone: Record<StageState, Tone> = {
@@ -29,6 +31,76 @@ const stateTone: Record<StageState, Tone> = {
   waiting: "wait",
   locked: "neutral",
 };
+
+type Item = { stage: StageView; index: number };
+
+function phasesOf(stages: StageView[]) {
+  const groups: { phase: string; items: Item[] }[] = [];
+  stages.forEach((stage, index) => {
+    const phase = stage.phase ?? "";
+    const last = groups[groups.length - 1];
+    if (last && last.phase === phase) last.items.push({ stage, index });
+    else groups.push({ phase, items: [{ stage, index }] });
+  });
+  return groups;
+}
+
+function StageList({ stages, items, focusIndex }: { stages: StageView[]; items: Item[]; focusIndex: number }) {
+  return (
+    <ol className="relative pt-1">
+      {items.map(({ stage, index: i }, n) => {
+        const isFocus = i === focusIndex;
+        const isLast = n === items.length - 1;
+        const nextDone = stages[i + 1]?.state === "done";
+        return (
+          <li key={stage.key} className="relative flex gap-3.5 pb-1">
+            {!isLast && (
+              <span
+                aria-hidden
+                className={clsx(
+                  "absolute top-8 bottom-0 left-[13.5px] w-px",
+                  stage.state === "done" && nextDone
+                    ? "bg-ink"
+                    : stage.state === "done"
+                      ? "bg-line-strong"
+                      : "border-l border-dashed border-line-strong",
+                )}
+              />
+            )}
+            <div className="pt-0.5">
+              <Node state={stage.state} index={i} />
+            </div>
+            <div className={clsx("-mt-1 mb-3 min-w-0 flex-1 rounded-[14px] px-3 py-2", isFocus && "bg-surface shadow-card ring-1 ring-line/70")}>
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                <p className={clsx("text-[14px] leading-snug font-medium", stage.state === "locked" ? "text-muted" : "text-ink")}>
+                  <span className="sr-only">Stage {i + 1}: </span>
+                  {stage.title}
+                </p>
+                {stage.state !== "locked" && <StatusPill tone={stage.tone ?? stateTone[stage.state]}>{stage.status}</StatusPill>}
+              </div>
+              {stage.state === "locked" ? (
+                <p className="mt-0.5 text-[12.5px] leading-snug text-faint">{stage.lockReason}</p>
+              ) : (
+                stage.detail && <p className="mt-0.5 text-[12.5px] leading-snug text-muted">{stage.detail}</p>
+              )}
+              {stage.waitingOn && stage.state !== "done" && stage.state !== "locked" && (
+                <p className="mt-1 text-[12px] font-medium text-wait">Waiting on {stage.waitingOn}</p>
+              )}
+              {isFocus && stage.href && (
+                <Link
+                  href={stage.href}
+                  className="mt-2 inline-flex text-[13px] font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
+                >
+                  {stage.state === "waiting" ? "See details" : "Go to this step"}
+                </Link>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 function Node({ state, index }: { state: StageState; index: number }) {
   const base = "relative z-10 flex size-7 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold";
@@ -109,72 +181,33 @@ export function JourneyPath({
         </div>
       </div>
 
-      <ol className="relative">
-        {stages.map((stage, i) => {
-          const isFocus = i === focusIndex;
-          const isLast = i === stages.length - 1;
-          const nextDone = stages[i + 1]?.state === "done";
-          return (
-            <li key={stage.key} className="relative flex gap-3.5 pb-1">
-              {/* connector */}
-              {!isLast && (
-                <span
-                  aria-hidden
-                  className={clsx(
-                    "absolute top-8 bottom-0 left-[13.5px] w-px",
-                    stage.state === "done" && nextDone
-                      ? "bg-ink"
-                      : stage.state === "done"
-                        ? "bg-line-strong"
-                        : "border-l border-dashed border-line-strong",
-                  )}
-                />
-              )}
-              <div className="pt-0.5">
-                <Node state={stage.state} index={i} />
-              </div>
-              <div
-                className={clsx(
-                  "mb-3 min-w-0 flex-1 rounded-[14px] px-3 py-2 -mt-1",
-                  isFocus && "bg-surface shadow-card ring-1 ring-line/70",
-                )}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                  <p
-                    className={clsx(
-                      "text-[14px] font-medium leading-snug",
-                      stage.state === "locked" ? "text-muted" : "text-ink",
-                    )}
-                  >
-                    <span className="sr-only">Stage {i + 1}: </span>
-                    {stage.title}
-                  </p>
-                  {stage.state !== "locked" && (
-                    <StatusPill tone={stage.tone ?? stateTone[stage.state]}>{stage.status}</StatusPill>
-                  )}
-                </div>
-                {stage.state === "locked" ? (
-                  <p className="mt-0.5 text-[12.5px] leading-snug text-faint">
-                    {stage.lockReason}
-                  </p>
-                ) : (
-                  stage.detail && (
-                    <p className="mt-0.5 text-[12.5px] leading-snug text-muted">{stage.detail}</p>
-                  )
-                )}
-                {isFocus && stage.href && (
-                  <Link
-                    href={stage.href}
-                    className="mt-2 inline-flex text-[13px] font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
-                  >
-                    {stage.state === "waiting" ? "See details" : "Go to this step"}
-                  </Link>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+      {stages.some((s) => s.phase) ? (
+        <div className="space-y-2">
+          {phasesOf(stages).map((group) => {
+            const holdsFocus = group.items.some((x) => x.index === focusIndex);
+            const allDone = group.items.every((x) => x.stage.state === "done");
+            const summary = allDone
+              ? `All ${group.items.length} steps complete`
+              : holdsFocus
+                ? `${group.items.filter((x) => x.stage.state === "done").length} of ${group.items.length} complete`
+                : `${group.items.length} steps, opening later`;
+            return (
+              <details key={group.phase} open={holdsFocus} className="group/phase rounded-[14px]">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-[12px] px-1 py-2 [&::-webkit-details-marker]:hidden">
+                  <span className="flex items-center gap-2">
+                    <ChevronRight className="size-4 text-faint transition-transform group-open/phase:rotate-90" aria-hidden />
+                    <span className={clsx("text-[13.5px] font-semibold", !holdsFocus && !allDone && "text-muted")}>{group.phase}</span>
+                  </span>
+                  <span className={clsx("text-[12px]", allDone ? "text-ok" : "text-muted")}>{summary}</span>
+                </summary>
+                <StageList stages={stages} items={group.items} focusIndex={focusIndex} />
+              </details>
+            );
+          })}
+        </div>
+      ) : (
+        <StageList stages={stages} items={stages.map((stage, index) => ({ stage, index }))} focusIndex={focusIndex} />
+      )}
     </div>
   );
 }

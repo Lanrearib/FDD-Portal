@@ -148,8 +148,8 @@ export function AppointmentFlow({ persona }: { persona: Persona }) {
           <div>
             <h2 className="t-h2">Not open yet</h2>
             <p className="mt-2 max-w-[56ch] text-[14.5px] leading-relaxed text-ink-2">
-              Your first appointment opens when your identity and your Pastor’s introduction have both been
-              confirmed. You’ll then pick a time with {persona.counsellor.name}, the counsellor for {persona.zone}.
+              Your initial meeting opens when your Pastor has referred you to the Marriage Counsellor. You’ll then pick a time
+              with {persona.counsellor.name}, the counsellor for {persona.zone}.
             </p>
           </div>
         </div>
@@ -249,7 +249,7 @@ export function AppointmentFlow({ persona }: { persona: Persona }) {
                   location: pickedSlot.mode === "in_person" ? `${persona.counsellor.office}, ${persona.counsellor.address}` : undefined,
                 });
                 setRescheduled(a.status === "scheduled");
-                updateStage("appointment", {
+                updateStage("meeting", {
                   state: "waiting",
                   status: a.status === "scheduled" ? "Rescheduled" : "Appointment Scheduled",
                   detail: `${pickedSlot.day} ${pickedSlot.date} at ${pickedSlot.time} with ${persona.counsellor.name}`,
@@ -396,11 +396,11 @@ export function AppointmentFlow({ persona }: { persona: Persona }) {
   // summary
   return (
     <div className="mt-7 space-y-5">
-      {booked && <Booked a={booked} rescheduled={rescheduled} onReschedule={booked.status === "scheduled" && booked.kind === "First appointment" ? () => setView("book") : undefined} />}
-      {booked?.kind !== "First appointment" && (
+      {booked && <Booked a={booked} rescheduled={rescheduled} onReschedule={booked.status === "scheduled" && booked.kind === "Initial counsellor meeting" ? () => setView("book") : undefined} />}
+      {booked?.kind !== "Initial counsellor meeting" && (
         <Card className="p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="t-h3">First appointment</h2>
+            <h2 className="t-h3">Initial counsellor meeting</h2>
             <StatusPill tone="ok">Completed</StatusPill>
           </div>
           <p className="mt-2 text-[14px] text-ink-2">Held with {persona.counsellor.name}.</p>
@@ -416,7 +416,9 @@ export function AppointmentFlow({ persona }: { persona: Persona }) {
       ) : (
         booked?.status === "completed" && (
           <p className="text-[14px] leading-relaxed text-muted">
-            Later counselling sessions are arranged by your counsellor once a proposal is accepted.
+            {persona.decision.outcome === "awaiting"
+              ? `${persona.counsellor.name} will record a decision about proceeding, usually within two working days.`
+              : "After a positive response to a proposal, you and your partner book a couple appointment here; counselling sessions follow."}
           </p>
         )
       )}

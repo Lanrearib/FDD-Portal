@@ -9,7 +9,7 @@ import { ConsentPanel } from "./consent-panel";
 export const metadata: Metadata = { title: "Documents" };
 
 const idStatus = {
-  not_started: { label: "Not Started", tone: "action" as const, meta: "Upload a photo ID to continue" },
+  not_started: { label: "Not Started", tone: "neutral" as const, meta: "Part of your full registration form" },
   submitted: { label: "Pending Identity Verification", tone: "wait" as const, meta: "With your counsellor" },
   verified: { label: "Verified", tone: "ok" as const, meta: "" },
   rejected: { label: "Returned for Correction", tone: "bad" as const, meta: "Upload a new photo" },
@@ -29,7 +29,7 @@ export default async function DocumentsPage() {
         <ConsentPanel persona={p} />
 
         <Link
-          href="/portal/identity"
+          href="/portal/form"
           className="group flex items-center gap-4 rounded-card bg-surface p-5 shadow-card ring-1 ring-line/70 transition-shadow hover:ring-ink/30 sm:px-6"
         >
           <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-sunken text-ink-2">

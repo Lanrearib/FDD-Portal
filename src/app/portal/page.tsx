@@ -1,7 +1,10 @@
 import clsx from "clsx";
 import {
+  BellRing,
   CalendarDays,
   Check,
+  Church,
+  ClipboardList,
   CircleAlert,
   Clock,
   FileText,
@@ -24,7 +27,16 @@ import type { AppointmentView, Check as CheckRow, NextAction, Update } from "@/l
 
 export const metadata: Metadata = { title: "Home" };
 
-const actionIcons = { upload: Upload, reply: Reply, calendar: CalendarDays, heart: HeartHandshake, id: IdCard };
+const actionIcons = {
+  upload: Upload,
+  reply: Reply,
+  calendar: CalendarDays,
+  heart: HeartHandshake,
+  id: IdCard,
+  pastor: Church,
+  form: ClipboardList,
+  clock: Clock,
+};
 const updateIcons = { alert: CircleAlert, calendar: CalendarDays, file: FileText, shield: ShieldCheck, mail: Mail, heart: HeartHandshake, check: Check };
 const toneIcon = {
   bad: "bg-bad-soft text-bad",
@@ -36,6 +48,7 @@ const stripTone: Partial<Record<NextAction["tone"], string>> = {
   bad: "bg-bad-soft/60",
   action: "bg-peach-soft/70",
   info: "bg-info-soft/60",
+  wait: "bg-wait-soft/60",
 };
 
 function NextActionCard({ next }: { next: NextAction }) {
@@ -91,7 +104,7 @@ function AppointmentCard({ appointment }: { appointment: AppointmentView | null 
     return (
       <Card className="p-5 sm:p-6">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="t-h3">First appointment</h2>
+          <h2 className="t-h3">Initial counsellor meeting</h2>
           <StatusPill tone="neutral">Not yet</StatusPill>
         </div>
         <div className="mt-5 flex items-start gap-4">
@@ -99,8 +112,7 @@ function AppointmentCard({ appointment }: { appointment: AppointmentView | null 
             <Lock className="size-5" aria-hidden />
           </span>
           <p className="text-[14px] leading-relaxed text-ink-2">
-            You’ll book this with your Zone’s counsellor once your identity and your Pastor’s introduction
-            are confirmed.
+            You’ll book this with your Zone’s Marriage Counsellor once your Pastor has referred you.
           </p>
         </div>
       </Card>
@@ -112,6 +124,27 @@ function AppointmentCard({ appointment }: { appointment: AppointmentView | null 
     scheduled: { tone: "info" as const, label: "Scheduled" },
     completed: { tone: "ok" as const, label: "Completed" },
   }[appointment.status];
+  if (appointment.status === "required") {
+    return (
+      <Card className="p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="t-h3">{appointment.kind}</h2>
+          <StatusPill tone={statusPill.tone}>{statusPill.label}</StatusPill>
+        </div>
+        <div className="mt-5 flex items-start gap-4">
+          <span className="flex size-[58px] shrink-0 items-center justify-center rounded-[14px] bg-peach-soft text-[#a4472a]">
+            <CalendarDays className="size-5" aria-hidden />
+          </span>
+          <p className="text-[14px] leading-relaxed text-ink-2">Choose a time with {appointment.with}, or send the times that suit you.</p>
+        </div>
+        <div className="mt-5">
+          <ButtonLink href="/portal/appointment" size="sm">
+            Book a time
+          </ButtonLink>
+        </div>
+      </Card>
+    );
+  }
   return (
     <Card className="p-5 sm:p-6">
       <div className="flex items-center justify-between gap-2">
@@ -158,8 +191,8 @@ function ChecksCard({ checks, overall }: { checks: CheckRow[]; overall: { label:
   return (
     <Card className="p-5 sm:p-6">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="t-h3">Validation</h2>
-        <StatusPill tone={allDone ? "ok" : overall.tone}>{allDone ? "All checks passed" : "In progress"}</StatusPill>
+        <h2 className="t-h3">Approvals</h2>
+        <StatusPill tone={allDone ? "ok" : overall.tone}>{allDone ? "Approved to proceed" : "In progress"}</StatusPill>
       </div>
       <ul className="mt-4 divide-y divide-line/80">
         {checks.map((row) => (
@@ -240,8 +273,27 @@ export default async function PortalHome() {
       <h1 className="t-h1 mt-5">Good afternoon, {p.firstName}</h1>
       <p className="mt-2 max-w-[56ch] text-[15.5px] leading-relaxed text-ink-2">
         {done} of {p.stages.length} stages {done === 1 ? "is" : "are"} complete.{" "}
-        {needsYou ? "One thing needs you before your journey can move on." : "Nothing needs you right now. Here’s what’s coming up."}
+        {needsYou
+          ? "One thing needs you before your journey can move on."
+          : p.next.tone === "wait"
+            ? "Your next step is with someone else. Here’s where things stand."
+            : "Nothing needs you right now. Here’s what’s coming up."}
       </p>
+
+      {p.notice && (
+        <div role="status" className="animate-rise mt-6 flex flex-wrap items-center gap-3 rounded-card bg-ok-soft px-4 py-3.5 sm:px-5">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface text-ok">
+            <BellRing className="size-4" aria-hidden />
+          </span>
+          <div className="min-w-[200px] flex-1">
+            <p className="text-[14.5px] font-semibold">{p.notice.title}</p>
+            <p className="text-[13.5px] text-ink-2">{p.notice.body}</p>
+          </div>
+          <ButtonLink href={p.notice.href} size="sm">
+            {p.notice.cta}
+          </ButtonLink>
+        </div>
+      )}
 
       <MobileProgress />
       <NextActionCard next={p.next} />

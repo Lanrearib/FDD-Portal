@@ -91,7 +91,7 @@ function ShareIntention({ code, firstName }: { code: string; firstName: string }
           e.preventDefault();
           if (!confirmed) return setError("Tick the box once you have shared your intention.");
           updateStage("intention", { state: "done", status: "Completed", detail: "Confirmed just now" });
-          updateStage("response", { state: "waiting", status: "Awaiting Sister", detail: "She completes her own steps first" });
+          updateStage("response", { state: "waiting", status: "Awaiting Sister’s Response", detail: "She completes her own steps first", waitingOn: "the sister" });
           setDone(true);
         }}
       >

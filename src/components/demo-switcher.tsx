@@ -29,17 +29,22 @@ const groups: { title: string; screens: { href: string; label: string }[] }[] = 
   {
     title: "Candidate personas",
     screens: [
-      { href: "/portal/as/new", label: "Femi: just registered" },
+      { href: "/portal/as/new", label: "Femi: awaiting Pastor referral" },
+      { href: "/portal/as/funke", label: "Funke: book initial meeting" },
+      { href: "/portal/as/chiamaka", label: "Chiamaka: awaiting decision" },
+      { href: "/portal/as/adaeze", label: "Adaeze: form now open" },
       { href: "/portal/as/tunde", label: "Tunde: letter returned" },
       { href: "/portal/as/daniel", label: "Daniel: share intention" },
       { href: "/portal/as/zainab", label: "Zainab: respond to proposal" },
-      { href: "/portal/as/kunle", label: "Kunle: in counselling" },
+      { href: "/portal/as/kunle", label: "Kunle: wedding date set" },
     ],
   },
   {
     title: "Candidate pages",
     screens: [
-      { href: "/portal/identity", label: "Verify identity" },
+      { href: "/portal/pastor", label: "Pastor referral" },
+      { href: "/portal/decision", label: "Counsellor’s decision" },
+      { href: "/portal/form", label: "Full registration form" },
       { href: "/portal/documents", label: "Documents" },
       { href: "/portal/appointment", label: "Appointments" },
       { href: "/portal/proposal", label: "Proposal" },

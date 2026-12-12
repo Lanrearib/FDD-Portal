@@ -109,11 +109,11 @@ export function AssessmentFlow({ link }: { link: AssessmentLink }) {
     return (
       <div>
         <h1 ref={headingRef} tabIndex={-1} className="t-h1 focus:outline-none">
-          Will you introduce {candidate.firstName}?
+          Will you refer {candidate.firstName} to the Marriage Counsellor?
         </h1>
         <p className="mt-3 text-[15.5px] leading-relaxed text-ink-2">
-          {candidate.name} has started the church’s marriage process and named you as their Pastor. Your
-          introduction is how the Family Development Department knows them. It takes about three minutes.
+          {candidate.name} has started the church’s marriage process and named you as their Pastor. Your referral is their first
+          step: it lets them meet {link.counsellor}, the Marriage Counsellor for their Zone. It takes about three minutes.
         </p>
         <div className="mt-7 space-y-4">
           {candidateCard}
@@ -189,7 +189,7 @@ export function AssessmentFlow({ link }: { link: AssessmentLink }) {
         }}
       >
         <h1 ref={headingRef} tabIndex={-1} className="t-h1 focus:outline-none">
-          Your introduction of {candidate.firstName}
+          Referring {candidate.firstName}
         </h1>
         <p className="mt-3 text-[15.5px] leading-relaxed text-ink-2">
           Answer as you know {pronoun}. There are no wrong answers; if you can’t confirm something, say so.
@@ -278,8 +278,8 @@ export function AssessmentFlow({ link }: { link: AssessmentLink }) {
         </Card>
         {!confirmed && (
           <p className="mt-4 rounded-[14px] bg-wait-soft p-4 text-[14px] leading-relaxed text-wait">
-            Because you haven’t confirmed {candidate.firstName}’s membership, their counsellor will follow up before they can
-            continue. That’s fine; it’s better to be accurate.
+            Because you haven’t confirmed {candidate.firstName}’s membership, the counsellor will follow up with you before their
+            initial meeting. That’s fine; it’s better to be accurate.
           </p>
         )}
         <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -291,7 +291,7 @@ export function AssessmentFlow({ link }: { link: AssessmentLink }) {
               setTimeout(() => go("done"), 700);
             }}
           >
-            {submitting ? "Submitting…" : "Submit introduction"}
+            {submitting ? "Submitting…" : "Refer to the Marriage Counsellor"}
           </Button>
           <Button variant="ghost" onClick={() => go("questions")}>
             <ArrowLeft className="size-4" aria-hidden />
@@ -312,8 +312,8 @@ export function AssessmentFlow({ link }: { link: AssessmentLink }) {
       </h1>
       <p className="mt-3 text-[15.5px] leading-relaxed text-ink-2">
         {confirmed
-          ? `Your introduction of ${candidate.firstName} has been sent to ${link.counsellor}, the marriage counsellor responsible for their Zone.`
-          : `We’ve passed your answers to ${link.counsellor}. They’ll follow up with ${candidate.firstName}, who won’t be validated without a confirmed introduction.`}
+          ? `You’ve referred ${candidate.firstName} to ${link.counsellor}, the Marriage Counsellor for their Zone. ${candidate.firstName} can now book an initial meeting.`
+          : `We’ve passed your answers to ${link.counsellor}, who will follow up with you before ${candidate.firstName} can meet them.`}
       </p>
       <p className="mt-4 flex gap-2.5 rounded-[14px] bg-sunken/70 p-4 text-[14px] leading-relaxed text-ink-2">
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />

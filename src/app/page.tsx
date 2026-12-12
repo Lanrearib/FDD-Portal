@@ -11,21 +11,22 @@ export const metadata: Metadata = {
 };
 
 const heroStages: StageView[] = [
-  { key: "a", title: "Create your profile", state: "done", status: "Completed", detail: "Email verified" },
-  { key: "b", title: "Verify your identity", state: "done", status: "Completed", detail: "Passport checked" },
-  { key: "c", title: "Pastor's introduction", state: "waiting", status: "Pending Pastor", detail: "Link sent to Pastor Grace Bello" },
-  { key: "d", title: "Meet your counsellor", state: "locked", status: "Not Started", lockReason: "Opens after your Pastor's introduction." },
+  { key: "a", title: "Pastor referral", state: "done", status: "Completed", detail: "Pastor Grace Bello referred you" },
+  { key: "b", title: "Initial counsellor meeting", state: "done", status: "Completed", detail: "Held with Sis. Ngozi Okafor" },
+  { key: "c", title: "Counsellor’s decision", state: "waiting", status: "Awaiting Counsellor Decision", detail: "Usually within two working days" },
+  { key: "d", title: "Full registration form", state: "locked", status: "Not Started", lockReason: "Opens when you’re approved to proceed." },
 ];
 
 const marriageSteps = [
-  { who: "Brother", text: "Prays it through and approaches his Pastor" },
-  { who: "Brother", text: "His Pastor introduces him to the department" },
-  { who: "Brother", text: "Uploads a consent letter from his parents" },
+  { who: "Brother", text: "Speaks to his Pastor, who refers him to the Marriage Counsellor" },
+  { who: "Brother", text: "Meets the counsellor and is approved to proceed" },
+  { who: "Brother", text: "Completes the full form and uploads his parents’ consent letter" },
   { who: "Brother", text: "Formally shares his intention with the sister" },
-  { who: "Sister", text: "Prays it through and approaches her own Pastor" },
-  { who: "Sister", text: "Her Pastor introduces her; she uploads her consent letter" },
-  { who: "Sister", text: "Formally shares her response with the brother" },
-  { who: "Both", text: "Counselling and the church's next steps" },
+  { who: "Sister", text: "Follows the same steps with her own Pastor and the counsellor" },
+  { who: "Sister", text: "Gives her response to the brother" },
+  { who: "Both", text: "Meet the counsellor together, then the nuclear introduction" },
+  { who: "Both", text: "Choose a date on the church calendar and begin marriage counselling" },
+  { who: "Both", text: "Form C, attire approval and three Sundays of announcements" },
 ];
 
 const resources = [
@@ -38,15 +39,15 @@ const resources = [
 const faqs = [
   {
     q: "Who can start the marriage process?",
-    a: "Brothers and sisters who are members of the church and have prayed through their decision. Each person registers separately and is introduced by their own Pastor.",
+    a: "Brothers and sisters who are members of the church and have prayed through their decision. Each person signs up separately and is referred by their own Pastor.",
   },
   {
-    q: "Does registering mean I'm approved?",
-    a: "No. Registering opens your record. You're validated only after your email, your identity and your Pastor's introduction have all been confirmed.",
+    q: "Does signing up mean I’m approved?",
+    a: "No. Signing up opens your record. Your Pastor refers you to the Marriage Counsellor, you meet them, and the counsellor decides whether you can proceed. Only then does the full registration form open.",
   },
   {
     q: "What will I need?",
-    a: "An email address, a valid photo ID, the name of your Pastor (you'll pick them from our directory) and, later, a consent letter from your parents or guardians.",
+    a: "To start: an email address and your Pastor’s name, chosen from our directory. Once you’re approved: a photo ID and a consent letter from your parents or guardians.",
   },
   {
     q: "Who can see my information?",
@@ -65,7 +66,7 @@ function HeroVisual() {
       <div className="animate-rise absolute -bottom-6 left-4 flex max-w-[300px] items-center gap-3 rounded-full bg-surface py-2 pr-5 pl-2 shadow-pop ring-1 ring-line/70 sm:-left-8">
         <Avatar name="Sis. Ngozi Okafor" size={36} />
         <p className="text-[13px] leading-snug">
-          <span className="font-semibold">Sis. Ngozi</span> verified your identity
+          <span className="font-semibold">Sis. Ngozi</span> held your initial meeting
         </p>
       </div>
     </div>
@@ -147,8 +148,9 @@ export default function Landing() {
               ))}
             </ol>
             <p className="mt-5 rounded-[14px] bg-sunken/70 p-4 text-[13.5px] leading-relaxed text-ink-2">
-              Registering opens your record; it isn’t approval to proceed. Each stage unlocks only
-              when the one before it has been completed and, where needed, reviewed by a counsellor.
+              You start with a short sign-up. The full registration form opens only after your Pastor has
+              referred you and the Marriage Counsellor has approved you to proceed. Each later stage unlocks when
+              the one before it is complete.
             </p>
           </Card>
 

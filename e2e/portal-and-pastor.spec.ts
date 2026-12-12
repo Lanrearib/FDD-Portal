@@ -6,7 +6,7 @@ test.describe("Candidate portal", () => {
   test("each persona sees their own next step", async ({ page }) => {
     await page.goto("/portal/as/new");
     await expect(page.getByRole("heading", { name: "Good afternoon, Femi" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Verify your identity" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Speak to Pastor Grace Bello" })).toBeVisible();
 
     await page.goto("/portal/as/tunde");
     await expect(page.getByRole("heading", { name: "Upload a new parental consent letter" })).toBeVisible();
@@ -19,7 +19,7 @@ test.describe("Candidate portal", () => {
     await page.locator('input[type="file"]').setInputFiles({ name: "letter.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4") });
     await page.getByRole("button", { name: "Submit letter" }).click();
     await expect(page.getByText(/will review your letter/)).toBeVisible();
-    await expect(journey(page).getByText("Pending Counsellor Review")).toBeVisible();
+    await expect(journey(page).getByText("Consent Under Review")).toBeVisible();
   });
 
   test("a sister’s decline closes the proposal (FR-23)", async ({ page }) => {
@@ -54,7 +54,7 @@ test.describe("Pastor assessment link (PRD §7)", () => {
     await page.getByLabel(/these answers are accurate/).check();
     await page.getByRole("button", { name: "Review answers" }).click();
     await expect(page.getByText(/counsellor will follow up/)).toBeVisible();
-    await page.getByRole("button", { name: "Submit introduction" }).click();
+    await page.getByRole("button", { name: "Refer to the Marriage Counsellor" }).click();
     await expect(page.getByRole("heading", { name: "Thank you, Pastor Grace Bello" })).toBeVisible();
   });
 

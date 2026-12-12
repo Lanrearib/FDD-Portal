@@ -58,7 +58,7 @@ export function NewProposalFlow({ persona }: { persona: Persona }) {
                 Starts fresh
               </p>
               <ul className="mt-2 space-y-1.5 text-[14px]">
-                <li>{pastor?.name ?? "Your Pastor"}’s introduction</li>
+                <li>{pastor?.name ?? "Your Pastor"}’s referral and your initial counsellor meeting</li>
                 <li>Your consent letter and appointments</li>
                 <li>Messages and decisions</li>
               </ul>
@@ -140,7 +140,7 @@ export function NewProposalFlow({ persona }: { persona: Persona }) {
         {step === 1 && (
           <>
             <p className="rounded-[14px] bg-info-soft px-4 py-3 text-[14px] leading-relaxed text-info">
-              Each proposal needs a fresh introduction. Your Pastor will get a new private link.
+              Each proposal starts with a fresh referral. Your Pastor gets a new private link, then you meet the counsellor again.
             </p>
             {pastor && !changing ? (
               <div className="flex flex-wrap items-center gap-4 rounded-card bg-surface p-4 ring-2 ring-ink">

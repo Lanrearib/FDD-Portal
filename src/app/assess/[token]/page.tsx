@@ -7,7 +7,7 @@ import { findAssessment, type AssessmentLink } from "@/lib/assessments";
 import { AssessmentFlow } from "./assessment-flow";
 
 export const metadata: Metadata = {
-  title: "Pastor’s introduction",
+  title: "Pastor referral",
   // Private, single-use links must never be indexed.
   robots: { index: false, follow: false },
 };
@@ -37,7 +37,7 @@ function Aside({ link }: { link?: AssessmentLink }) {
               : link.state === "open"
                 ? `Sent ${link.sentOn}. It expires on ${link.expiresOn}.`
                 : `Sent ${link.sentOn}.`}{" "}
-            After an introduction is submitted, the link only shows the answers.
+            After a referral is submitted, the link only shows the answers.
           </span>
         </li>
       </ul>
@@ -73,7 +73,7 @@ export default async function AssessPage({ params }: PageProps<"/assess/[token]"
     content = (
       <Notice icon={<Clock className="size-6" aria-hidden />} title="This link has expired">
         <p>
-          The introduction link for {link.candidate.name} expired on {link.expiresOn}. {link.counsellor}, their counsellor,
+          The referral link for {link.candidate.name} expired on {link.expiresOn}. {link.counsellor}, their counsellor,
           can send you a new one.
         </p>
         <p>Write to family@example.org with the reference {link.candidate.ref}, and we’ll send it straight away.</p>
@@ -91,7 +91,7 @@ export default async function AssessPage({ params }: PageProps<"/assess/[token]"
   } else if (link.state === "submitted" && link.submitted) {
     content = (
       <div>
-        <h1 className="t-h1">Your introduction of {link.candidate.firstName}</h1>
+        <h1 className="t-h1">Your referral of {link.candidate.firstName}</h1>
         <p className="mt-3 text-[15.5px] leading-relaxed text-ink-2">
           Submitted on {link.submitted.on}. This page is read-only. To change an answer, contact the department office and it
           will be recorded as an amendment.
