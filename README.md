@@ -78,7 +78,7 @@ Announcement dates depend on the wedding date only. Late attire is flagged, neve
 ```bash
 npm run typecheck   # TypeScript
 npm run lint        # ESLint
-npm test            # Playwright: 105 tests against a production build on port 3100
+npm test            # Playwright: 107 tests against a production build on port 3100
 ```
 
 The first `npm test` needs a browser: `npx playwright install chromium`. The date rules and church

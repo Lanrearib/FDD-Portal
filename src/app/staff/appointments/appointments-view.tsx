@@ -44,6 +44,11 @@ const initialBookings: Booking[] = [
   { id: "b2", day: "Friday 24 October", time: "15:00 to 16:00", kind: "Couple appointment", who: ["Dayo Fashola", "Yemi Coker"], booked: [{ name: "Dayo", done: true }, { name: "Yemi", done: false }], mode: "In person", caseHref: "/staff/cases", status: "Scheduled" },
 ];
 
+/* Held couple appointments show each person's attendance (Update v2 §3). */
+const held = [
+  { id: "h1", day: "Thursday 9 October", time: "11:00 to 12:00", kind: "Couple appointment", who: ["Seyi Ogunleye", "Toyin Bakare"], attendance: [{ name: "Seyi", attended: true }, { name: "Toyin", attended: true }], caseHref: "/staff/candidates/c14" },
+];
+
 const initialSlots: Slot[] = [
   { id: "s2", day: "Mon 20 Oct", time: "10:00", mode: "In person" },
   { id: "s3", day: "Tue 21 Oct", time: "14:00", mode: "Video call" },
@@ -202,6 +207,42 @@ export function AppointmentsView() {
               );
             })}
           </ul>
+          {(kind === "all" || kind === "Couple appointment") && (
+            <section aria-labelledby="held-heading" className="mt-8">
+              <h2 id="held-heading" className="text-[15px] font-semibold">Recently held</h2>
+              <ul className="mt-3 space-y-3">
+                {held.map((h) => {
+                  const all = h.attendance.every((a) => a.attended);
+                  return (
+                    <li key={h.id}>
+                      <Card className="p-5 sm:p-6">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div>
+                            <p className="text-[13px] text-muted">{h.day}</p>
+                            <p className="text-[17px] font-semibold tabular-nums">{h.time}</p>
+                          </div>
+                          <StatusPill tone={all ? "ok" : "action"}>{all ? "Held, both attended" : "Held, follow up"}</StatusPill>
+                        </div>
+                        <p className="mt-3 text-[14px] font-medium">
+                          {h.kind} <span className="font-normal text-muted">with {h.who.join(" and ")}</span>
+                        </p>
+                        <ul aria-label="Attendance" className="mt-3 flex flex-wrap gap-2">
+                          {h.attendance.map((a) => (
+                            <li key={a.name}>
+                              <StatusPill tone={a.attended ? "ok" : "bad"}>{a.attended ? `${a.name} booked and attended` : `${a.name} didn’t attend`}</StatusPill>
+                            </li>
+                          ))}
+                        </ul>
+                        <ButtonLink href={h.caseHref} variant="secondary" size="sm" className="mt-5">
+                          Open case
+                        </ButtonLink>
+                      </Card>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
           </>
         )}
 

@@ -78,4 +78,23 @@ test.describe("Update v2: counsellor operations", () => {
     await page.getByRole("button", { name: "Send correction" }).click();
     await expect(page.getByText("Correction Required")).toBeVisible();
   });
+
+  test("the counsellor can open a letter to read it before deciding", async ({ page }) => {
+    await page.goto("/staff/candidates/c14");
+    await page.getByRole("button", { name: /Open/ }).first().click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText("nuclear-introduction-letter-ogunleye.pdf")).toBeVisible();
+    await dialog.getByRole("button", { name: "Close" }).click();
+    await expect(dialog).toBeHidden();
+  });
+
+  test("a held couple appointment shows each person’s attendance", async ({ page }) => {
+    await page.goto("/staff/appointments");
+    await page.getByRole("tab", { name: /Upcoming/ }).click();
+    const held = page.getByRole("region", { name: "Recently held" });
+    await expect(held.getByText("Seyi booked and attended")).toBeVisible();
+    await expect(held.getByText("Toyin booked and attended")).toBeVisible();
+    await expect(held.getByText("Held, both attended")).toBeVisible();
+  });
 });

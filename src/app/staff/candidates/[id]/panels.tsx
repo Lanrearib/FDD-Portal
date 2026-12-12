@@ -186,44 +186,67 @@ function ReturnForm({
   );
 }
 
-function DocThumb({ kind, label }: { kind: "letter" | "card"; label: string }) {
+function DocPaper({ kind }: { kind: "letter" | "card" }) {
   return (
-    <figure className="min-w-0">
       <div
-        aria-hidden
-        className={clsx(
-          "relative w-full overflow-hidden rounded-[10px] bg-surface shadow-card ring-1 ring-line",
-          kind === "letter" ? "aspect-[3/4]" : "aspect-[1.58]",
-        )}
-      >
-        {kind === "letter" ? (
-          <div className="absolute inset-0 px-[14%] py-[12%]">
-            <div className="h-[5%] w-[45%] rounded-sm bg-ink/70" />
-            <div className="mt-[10%] space-y-[6%]">
-              {[92, 100, 96, 88, 100, 70, 100, 84].map((w, i) => (
-                <div key={i} className="h-[2.4%] min-h-[3px] rounded-full bg-line-strong" style={{ width: `${w}%` }} />
-              ))}
-            </div>
-            <svg viewBox="0 0 120 40" className="mt-[12%] w-[52%] text-ink/70">
-              <path d="M4 28c10-14 18-20 22-12s-6 18 2 14 14-22 22-18-4 20 6 16 16-14 24-10 10 8 34-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-            </svg>
+      aria-hidden
+      className={clsx(
+        "relative w-full overflow-hidden rounded-[10px] bg-surface shadow-card ring-1 ring-line",
+        kind === "letter" ? "aspect-[3/4]" : "aspect-[1.58]",
+      )}
+    >
+      {kind === "letter" ? (
+        <div className="absolute inset-0 px-[14%] py-[12%]">
+          <div className="h-[5%] w-[45%] rounded-sm bg-ink/70" />
+          <div className="mt-[10%] space-y-[6%]">
+            {[92, 100, 96, 88, 100, 70, 100, 84].map((w, i) => (
+              <div key={i} className="h-[2.4%] min-h-[3px] rounded-full bg-line-strong" style={{ width: `${w}%` }} />
+            ))}
           </div>
-        ) : (
-          <div className="absolute inset-0 flex gap-[6%] bg-[#e6ece9] p-[7%]">
-            <div className="h-full w-[30%] rounded-[6px] bg-[#b19c8c]" />
-            <div className="flex-1 space-y-[9%] pt-[4%]">
-              {[80, 60, 90, 50, 70].map((w, i) => (
-                <div key={i} className="h-[7%] rounded-full bg-ink/25" style={{ width: `${w}%` }} />
-              ))}
-            </div>
+          <svg viewBox="0 0 120 40" className="mt-[12%] w-[52%] text-ink/70">
+            <path d="M4 28c10-14 18-20 22-12s-6 18 2 14 14-22 22-18-4 20 6 16 16-14 24-10 10 8 34-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+          </svg>
+        </div>
+      ) : (
+        <div className="absolute inset-0 flex gap-[6%] bg-[#e6ece9] p-[7%]">
+          <div className="h-full w-[30%] rounded-[6px] bg-[#b19c8c]" />
+          <div className="flex-1 space-y-[9%] pt-[4%]">
+            {[80, 60, 90, 50, 70].map((w, i) => (
+              <div key={i} className="h-[7%] rounded-full bg-ink/25" style={{ width: `${w}%` }} />
+            ))}
           </div>
-        )}
-      </div>
-      <figcaption className="mt-1.5 flex items-center gap-1 text-[12.5px] font-medium text-ink-2">
-        {label}
-        <ArrowUpRight className="size-3.5" aria-hidden />
-      </figcaption>
-    </figure>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** A document thumbnail. With `preview`, it opens a full-size view so the counsellor can read it (Update v2 §3). */
+function DocThumb({ kind, label, preview }: { kind: "letter" | "card"; label: string; preview?: string }) {
+  const [open, setOpen] = useState(false);
+  if (!preview)
+    return (
+      <figure className="min-w-0">
+        <DocPaper kind={kind} />
+        <figcaption className="mt-1.5 text-[12.5px] font-medium text-ink-2">{label}</figcaption>
+      </figure>
+    );
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className="group block min-w-0 rounded-[10px] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+        <DocPaper kind={kind} />
+        <span className="mt-1.5 flex items-center gap-1 text-[12.5px] font-medium text-ink-2 group-hover:text-ink">
+          {label}
+          <ArrowUpRight className="size-3.5" aria-hidden />
+        </span>
+        <span className="sr-only">{preview}</span>
+      </button>
+      <Modal open={open} onClose={() => setOpen(false)} title={preview} description="Preview of the uploaded file">
+        <div className="mx-auto w-full max-w-[420px]">
+          <DocPaper kind={kind} />
+        </div>
+      </Modal>
+    </>
   );
 }
 
@@ -417,7 +440,7 @@ function ConsentReview({ record, panel, act }: { record: CaseRecord; panel: Extr
   return (
     <PanelCard status="Consent Under Review" tone="action" meta={<>Uploaded <span className="font-semibold text-ink">{panel.uploaded}</span></>} title={`Review consent letter, version ${panel.version}`} intro={`Check that it is signed by a parent or guardian, dated, and names ${record.firstName}. Accepting unlocks the next stage.`}>
       <div className="mt-5 grid grid-cols-[92px_minmax(0,1fr)] gap-4 sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-5">
-        <DocThumb kind="letter" label="Open" />
+        <DocThumb kind="letter" label="Open" preview={panel.fileName} />
         <div className="min-w-0 space-y-4">
           <div className="flex items-start gap-3">
             <FileText className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />
@@ -1214,7 +1237,7 @@ function NuclearLetter({ record, panel, act }: { record: CaseRecord; panel: Extr
   return (
     <PanelCard status="Under Review" tone="action" meta={<>Uploaded <span className="font-semibold text-ink">{panel.uploaded}</span></>} title={`Review ${record.firstName}’s nuclear-introduction letter`} intro={`The brother’s letter to you, sent after the nuclear introduction with ${panel.partner}’s family. Approving it opens wedding date selection.`}>
       <div className="mt-5 grid grid-cols-[92px_minmax(0,1fr)] gap-4 sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-5">
-        <DocThumb kind="letter" label="Open" />
+        <DocThumb kind="letter" label="Open" preview={panel.fileName} />
         <div className="min-w-0 space-y-4">
           <div className="flex items-start gap-3">
             <FileText className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />
