@@ -131,6 +131,8 @@ The product owner answered these on 12 December 2026. The prototype already work
 | Form C | The counsellor hands it over and records the send date in the portal |
 | Reminder channel | Email, also shown in the portal |
 | Formalities notice and Worship reminders | Notices only; nobody marks them complete |
+| Worship reminder | Sent on both the Friday and the Saturday before the first announcement Sunday |
+| The wedding date changes after Form C or attire | All milestone dates move with the new date and the counsellor and couple are told; Form C sent and attire approved stay done. **Not built yet** |
 
 ## Still open for the department
 
@@ -143,9 +145,7 @@ The product owner answered these on 12 December 2026. The prototype already work
 | Attire approval criteria | None shown; the counsellor uses judgement |
 | “Other approved information” sent with Form C | A Send information action that records what and when |
 | Does the Worship Department get its own notification? | No; only the counsellor is reminded |
-| Worship reminder on both Friday and Saturday, or one | Sent on both days |
 | Reminder time of day | Not modelled |
-| The wedding date changes after Form C or attire | Not handled |
 | Bereavement approval, payment checks and follow-up; conferences; Views; food bank and welfare; outreach figures | Placeholder pages only |
 | Email code and identity check (not mentioned in the update) | Email code stays at sign-up; the photo ID moves into the full form |
 
