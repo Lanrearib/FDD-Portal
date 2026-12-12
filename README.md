@@ -143,11 +143,11 @@ below. Each one is a single change once the department answers.
 
 ## For the department: points in the update that conflict
 
-1. **Announcement timing is described two ways.** One passage says announcements start the week after
-   attire approval and run for three weeks. Others tie them to the three Sundays before the wedding.
-   The prototype follows the second, which is more specific and repeated. Under that rule the
-   four-Sundays formalities notice comes about a week before the attire deadline, so attire approval
-   can’t be a strict precondition.
+1. **Announcement timing was described two ways. Decided: the three Sundays.** One passage said
+   announcements start the week after attire approval; others tie them to the three Sundays before the
+   wedding. The product owner chose the three Sundays (12 Dec 2026). Announcements always fall on the
+   three Sundays immediately before the wedding, the last being the Sunday just before it. Attire
+   approval doesn’t start or delay them; late attire is flagged to the counsellor instead.
 2. **The Pastor’s role changed** from introducing the candidate (PRD v1.1) to referring them to the
    counsellor. The Pastor’s questionnaire is kept; its result is now a referral.
 3. **When the wedding date is chosen.** The journey puts date selection before counselling; the date

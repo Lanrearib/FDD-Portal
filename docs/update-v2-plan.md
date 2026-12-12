@@ -188,7 +188,8 @@ labelled in the UI or README as “to be confirmed”.
 
 ## Points in the update that conflict or need a decision
 
-1. **Announcement timing appears twice with different rules.** §2.1 step 15 (second paragraph) and §3
+1. **Announcement timing appears twice with different rules. Decided 12 Dec 2026: the three Sundays
+   before the wedding; attire approval does not trigger or move them.** §2.1 step 15 (second paragraph) and §3
    say announcements start “the following week” after attire approval and run three weeks. §2.1 step 15
    (first paragraph), §2.2 and §5 anchor them to the three Sundays before the wedding. The prototype
    follows §5, the more specific and repeated rule. The announcement dates come from the calendar alone;
