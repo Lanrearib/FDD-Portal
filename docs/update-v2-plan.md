@@ -18,7 +18,7 @@ Section numbers in brackets refer to the update.
 | 3. Post-introduction milestones | Done, tested (`e2e/post-introduction-v2.spec.ts`; calendar rules in `src/lib/church-calendar.ts`) |
 | 4. Date-driven stages | Done, tested (`e2e/date-driven-v2.spec.ts`) |
 | 5. Other departmental services | Done, tested (`e2e/services-v2.spec.ts`; content in `src/lib/services.ts`) |
-| 6. Verification and hand-off | Next |
+| 6. Verification and hand-off | Done: independent check against the update (6 gaps found and fixed), README rewritten with the open questions and conflicts |
 
 ---
 

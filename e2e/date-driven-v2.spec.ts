@@ -71,4 +71,22 @@ test.describe("Update v2: wedding preparation screens", () => {
     await expect(page.getByText("Counsellor, Pastor and the couple")).toBeVisible();
     await expect(page.getByText("Worship reminder").first()).toBeVisible();
   });
+
+  test("the milestone queue includes the counsellor’s Worship reminders and Form C send dates", async ({ page }) => {
+    await page.goto("/staff");
+    const q = page.locator("#milestones");
+    await expect(q.getByText("Worship reminder (Friday)")).toBeVisible();
+    await expect(q.getByText("Worship reminder (Saturday)")).toBeVisible();
+  });
+
+  test("the counsellor records Form C and other information sent, with the date", async ({ page }) => {
+    await page.goto("/staff/candidates/c15");
+    await expect(page.getByText("Sent Sat 26 Sept").first()).toBeVisible();
+    await page.getByRole("button", { name: "Send information" }).click();
+    await page.getByRole("button", { name: "Send", exact: true }).click();
+    await expect(page.getByText(/Say what you’re sending/)).toBeVisible();
+    await page.getByLabel("What are you sending?").fill("Wedding-day order of service");
+    await page.getByRole("button", { name: "Send", exact: true }).click();
+    await expect(page.getByText("Sent today: Wedding-day order of service")).toBeVisible();
+  });
 });

@@ -68,7 +68,7 @@ test.describe("Update v2: counsellor operations", () => {
     await expect(q.getByText("Announcement 1 of 3").first()).toBeVisible();
     await q.getByRole("button", { name: "Send Form C" }).click();
     await expect(page.getByText("Form C sent to Kunle Ajayi and Bisi Martins.")).toBeVisible();
-    await expect(q.getByText("Sent", { exact: true })).toBeVisible();
+    await expect(q.getByText("Sent today")).toBeVisible();
   });
 
   test("the attire panel approves a video or asks for a correction with a comment", async ({ page }) => {

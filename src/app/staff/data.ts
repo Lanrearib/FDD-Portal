@@ -80,7 +80,7 @@ export const metrics: {
   { label: "Screening decisions", value: 1, note: "Oldest 1 day", href: "/staff/candidates?filter=screening" },
   { label: "Documents to review", value: 4, note: "Oldest yesterday", href: "/staff/documents" },
   { label: "Overdue actions", value: 3, note: "Oldest 9 days", tone: "bad", href: "/staff/candidates?filter=overdue" },
-  { label: "Milestones in the next 2 weeks", value: 7, note: "1 overdue", tone: "bad", href: "/staff#milestones" },
+  { label: "Milestones in the next 2 weeks", value: 9, note: "1 overdue", tone: "bad", href: "/staff#milestones" },
   { label: "Couples in counselling", value: 2, note: "4 candidates", href: "/staff/cases?status=active" },
   { label: "Completed", value: 12, note: "This year", href: "/staff/cases?status=completed" },
 ];

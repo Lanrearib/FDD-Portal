@@ -1300,15 +1300,22 @@ function Wedding({ record, panel, act }: { record: CaseRecord; panel: Extract<Pa
   const [attire, setAttire] = useState(panel.attire);
   const [returningIdx, setReturningIdx] = useState<number | null>(null);
   const day = (d: string) => formatDay(d, { weekday: "short", day: "numeric", month: "short" });
+  const [formCSent, setFormCSent] = useState(panel.formCSent);
+  const [infoSent, setInfoSent] = useState<{ what: string; when: string }[]>([]);
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [info, setInfo] = useState("");
+  const [infoError, setInfoError] = useState<string | null>(null);
   const plan = announcementPlan(panel.wedding);
   const overdue = attireOverdue(panel.wedding, attire.map((a) => a.status));
   const schedule = [
-    { label: "Form C (Marriage Registry) sent", when: day(m.formC), done: Boolean(panel.formCSent), notify: "The couple" },
-    { label: "Attire videos due", when: day(m.attire), done: attire.every((a) => a.status === "Approved"), notify: "The couple" },
+    { key: "formC", date: m.formC, label: "Form C (Marriage Registry)", done: Boolean(formCSent), notify: "The couple" },
+    { key: "attire", date: m.attire, label: "Attire videos due", done: attire.every((a) => a.status === "Approved"), notify: "The couple" },
     ...plan.items
       .filter((x) => x.key !== "wedding")
-      .map((x) => ({ label: x.label, when: day(x.date), done: x.status === "Done", notify: x.notify })),
-  ];
+      .map((x) => ({ key: x.key, date: x.date, label: x.label, done: x.status === "Done", notify: x.notify })),
+  ]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((x) => ({ ...x, when: day(x.date) }));
 
   return (
     <PanelCard
@@ -1372,10 +1379,76 @@ function Wedding({ record, panel, act }: { record: CaseRecord; panel: Extract<Pa
         ))}
       </ul>
 
+      <h3 className="mt-6 text-[14px] font-semibold">Send to the couple</h3>
+      <ul className="mt-2 divide-y divide-line/80 rounded-[14px] ring-1 ring-line">
+        <li className="flex flex-wrap items-center gap-3 p-3.5">
+          <FileText className="size-4 shrink-0 text-muted" aria-hidden />
+          <div className="min-w-0 flex-1">
+            <p className="text-[14px] font-medium">Form C (Marriage Registry)</p>
+            <p className="text-[12.5px] text-muted">Due {day(m.formC)}</p>
+          </div>
+          {formCSent ? (
+            <StatusPill tone="ok">Sent {formCSent}</StatusPill>
+          ) : (
+            <Button
+              size="sm"
+              onClick={() => {
+                setFormCSent("today");
+                act({ log: "Sent Form C (Marriage Registry)", toast: `Form C sent to ${record.firstName} and ${panel.partner}.` });
+              }}
+            >
+              Send Form C
+            </Button>
+          )}
+        </li>
+        <li className="p-3.5">
+          <div className="flex flex-wrap items-center gap-3">
+            <Send className="size-4 shrink-0 text-muted" aria-hidden />
+            <div className="min-w-0 flex-1">
+              <p className="text-[14px] font-medium">Other approved information</p>
+              <p className="text-[12.5px] text-muted">What this covers is to be confirmed with the department</p>
+            </div>
+            {!infoOpen && (
+              <Button size="sm" variant="secondary" onClick={() => { setInfoOpen(true); setInfo(""); setInfoError(null); }}>
+                Send information
+              </Button>
+            )}
+          </div>
+          {infoSent.map((x, i) => (
+            <p key={i} className="mt-2 text-[13px] text-ink-2">
+              Sent {x.when}: {x.what}
+            </p>
+          ))}
+          {infoOpen && (
+            <div className="animate-rise mt-3 space-y-3">
+              <Field label="What are you sending?" error={infoError}>
+                <Input value={info} onChange={(e) => { setInfo(e.target.value); setInfoError(null); }} placeholder="For example, the wedding-day order of service" />
+              </Field>
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    if (info.trim().length < 3) return setInfoError("Say what you’re sending, so it’s on the record.");
+                    setInfoSent((x) => [...x, { what: info.trim(), when: "today" }]);
+                    setInfoOpen(false);
+                    act({ log: "Sent information to the couple", detail: info.trim(), toast: `Sent to ${record.firstName} and ${panel.partner}.` });
+                  }}
+                >
+                  Send
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setInfoOpen(false)}>
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          )}
+        </li>
+      </ul>
+
       <h3 className="mt-6 text-[14px] font-semibold">Milestone dates</h3>
       <ol className="mt-2 space-y-2">
         {schedule.map((x) => (
-          <li key={x.label} className="flex items-center gap-3 text-[13.5px]">
+          <li key={x.key} className="flex items-center gap-3 text-[13.5px]">
             <span className={clsx("flex size-5 shrink-0 items-center justify-center rounded-full", x.done ? "bg-ok-soft text-ok" : "bg-sunken text-muted")}>
               {x.done ? <Check className="size-3" strokeWidth={3} aria-hidden /> : <Clock className="size-3" aria-hidden />}
             </span>

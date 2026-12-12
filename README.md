@@ -1,11 +1,12 @@
 # Family Development Department Portal
 
-A front-end prototype of the church’s Family Development portal, built from the PRD (v1.1): the
-marriage process for brothers and sisters, the Pastor’s introduction link, the counsellor workspace,
-central administration, and counselling and bereavement requests.
+A front-end prototype of the church’s Family Development portal. It was built from the PRD (v1.1) and
+then reworked to follow the **Product Design Update v2** (the Marriage Counsellor review): the Pastor
+refers the candidate, the counsellor meets and approves them before the full form opens, and the later
+wedding stages are dated from the confirmed wedding date.
 
-**This is front end only.** There is no server, database or real authentication. Screens run on
-typed mock data shaped like the PRD’s data entities (`src/lib/types.ts`), so a backend can replace it.
+**This is front end only.** There is no server, database or real authentication. Screens run on typed
+mock data, so a backend can replace it. The prototype’s “today” is Thursday 15 October 2026.
 
 ## Run it
 
@@ -14,55 +15,142 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Use the **compass button** (bottom corner) to jump to any screen or role.
+Open http://localhost:3000. Use the **Screens button** (bottom corner) to jump to any screen or role.
 
 | What | How |
 |---|---|
 | Any verification code | `246810` |
 | Sign in | Any email and password |
-| Switch candidate | `/portal/as/new`, `tunde`, `daniel`, `zainab` or `kunle` |
 | Pastor link | `/assess/demo`, plus `submitted`, `expired` and `replaced` |
+| Preview other outcomes | `/portal/decision?preview=approved`, `further` or `not_approved`; `/portal/wedding?preview=proposed`, `pending` or `confirmed` |
+
+### Candidates, one per stage
+
+Open `/portal/as/<name>` to see the portal as that candidate.
+
+| Name | Where they are |
+|---|---|
+| `new` (Femi) | Waiting for his Pastor’s referral |
+| `funke` | Referred; books her initial counsellor meeting |
+| `chiamaka` | Met the counsellor; waiting for the decision |
+| `adaeze` | Approved; the full registration form has just opened |
+| `tunde` | Parental consent letter returned for correction |
+| `daniel` | Shares his intention with the sister |
+| `zainab` | Responds to a proposal |
+| `yemi` | Books her place at the couple appointment |
+| `seyi` | Sends his nuclear-introduction letter |
+| `tobi` | Chooses the wedding date from the church calendar |
+| `kunle` | In counselling; Form C due soon |
+| `ronke` | Attire videos due; announcements start on Sunday |
+
+## The journey (Update v2)
+
+| Phase | Steps |
+|---|---|
+| Getting approved | Pastor referral → initial counsellor meeting → counsellor’s decision |
+| Your proposal | Full registration form (with photo ID) → parental consent letter → brother shares his intention → sister’s response → couple appointment → nuclear introduction and the brother’s letter |
+| Preparing for the wedding | Wedding date (church calendar) → marriage counselling → Form C → attire approval → announcements |
+
+The journey is defined once in `src/lib/journey.ts` and used by both the candidate and counsellor
+screens. Date rules are in `src/lib/milestones.ts`, all counted from the confirmed wedding date:
+
+- **Form C:** 6 weeks (42 days) before.
+- **Attire videos:** 3 weeks (21 days) before.
+- **Announcements:** the three Sundays before the wedding; the last is the Sunday just before it.
+- **Formalities notice:** the Sunday before the first announcement, to the counsellor, Pastor and couple.
+- **Worship reminders:** the Friday and Saturday before the first announcement, to the counsellor.
+
+Announcement dates depend on the wedding date only. Late attire is flagged, never a reason to move them.
 
 ## Roles and where to find them
 
 | Role | Start at | Highlights |
 |---|---|---|
-| Candidate | `/portal` | Journey tracker, ID and consent uploads, booking, sharing intention, responding, new proposals |
-| Pastor | `/assess/demo` | Email code, questionnaire, declaration; no account needed |
-| Zonal counsellor | `/staff` | Case view for every stage, reminders, holds, escalation, proposal cases, appointments, messages |
+| Candidate | `/portal` | Journey tracker in three phases, referral status, booking, full form, consent, proposal, couple appointment, Wedding page (letter, date, Form C, attire, announcements), counselling programme |
+| Pastor | `/assess/demo` | Email code, questionnaire, referral to the Marriage Counsellor; no account needed |
+| Zonal counsellor | `/staff` | Screening decisions, document queue, three appointment types, wedding-date confirmation, attire review, milestone queue with Send Form C |
 | Central counsellor | `/central` | Unassigned cases, escalations, Zone coverage, bulk upload, Pastor directory, settings, audit log |
 | Church leadership | `/leadership` | Totals only, no names |
+| Anyone | `/services` | Other department services, as placeholders until their steps are agreed |
 
 ## Checks
 
 ```bash
 npm run typecheck   # TypeScript
 npm run lint        # ESLint
-npm test            # Playwright: 54 end-to-end tests against a production build on port 3100
+npm test            # Playwright: 105 tests against a production build on port 3100
 ```
 
-The first `npm test` needs a browser: `npx playwright install chromium`.
+The first `npm test` needs a browser: `npx playwright install chromium`. The date rules and church
+calendar are tested directly (`e2e/milestones.spec.ts`, `e2e/date-driven-v2.spec.ts`,
+`e2e/post-introduction-v2.spec.ts`), including a Saturday wedding, a Monday wedding and a reminder that
+falls on the attire deadline.
 
 ## Project layout
 
 ```
-src/app/            Routes: public site, /portal, /assess, /staff, /central, /leadership
+src/app/            Routes: public site, /portal, /assess, /staff, /central, /leadership, /services
 src/components/     Shared UI: shells, form kit, journey path, charts, modal, toast
-src/lib/            Mock data, reference data (Areas, Zones, Pastors), domain types
+src/lib/            Journey, date rules, church calendar, services, mock data, reference data, types
 e2e/                Playwright tests
+docs/               The Update v2 plan and its progress
 ```
 
 ## What the backend needs to provide
 
 - Sessions and roles (candidate, Pastor link, counsellor, central counsellor, administrator, leadership)
   with Area/Zone scoping enforced on the server, not just in the interface.
-- Workflow events from which journey stages are derived (PRD §6.4). The prototype’s actions only
-  update the page you are on.
-- Email, and optionally SMS, delivery for codes, links, reminders and templates; document storage; the audit log.
+- Workflow events from which journey stages are derived. The prototype’s actions only update the page
+  you are on.
+- The church calendar: approved wedding days, confirmed weddings and church events, with a check at the
+  moment a date is confirmed so two couples can’t take the same day.
+- Scheduled jobs for the dated milestones (Form C, attire, formalities notice, Worship reminders,
+  announcements).
+- Email, and optionally SMS, for codes, links, reminders and templates; document and video storage; the
+  audit log.
 
-## Decisions still open (PRD §17)
+## For the department: open questions
 
-These are shown with sensible defaults and should be confirmed by the church: the identity-check method,
-whether Pastors must enter an email code, what happens on “Unable to confirm”, how candidates are linked
-(the prototype uses a proposal code), what carries into a new proposal, retention periods and the
-privacy notice wording.
+The update says these need confirming. The prototype needed something to show, so it uses the default
+below. Each one is a single change once the department answers.
+
+| Open question | What the prototype does now |
+|---|---|
+| Screening decision labels and what each leads to | Approve to Proceed opens the full form; Further Discussion Required keeps the case open for another meeting; Not Approved to Proceed stops the journey and tells the candidate to contact the counsellor |
+| Note with a screening decision | Optional. A comment is only required when a document is returned |
+| What the counsellor asks and records at screening | Free-text note plus the decision; no fixed question list |
+| How the initial meeting is arranged | The candidate books an open time or sends preferred times; the counsellor confirms |
+| Must consent be accepted before the brother shares his intention? | Yes |
+| How the sister’s response is recorded | She records it herself; the counsellor sees it |
+| Couple appointment together or separately | One shared appointment that each candidate books; each person’s booking is shown |
+| Nuclear-introduction letter format | PDF, JPG or PNG upload; no template |
+| Which church calendar, and its blocked dates | A mock calendar with other weddings and church events crossed out |
+| How far ahead a wedding date must be | At least 10 weeks, so Form C and the formalities notice still fall in the future |
+| Who confirms the wedding date | One partner proposes (Proposed), the other agrees (Pending Confirmation), the counsellor confirms against the church calendar (Confirmed) |
+| Weddings on a Sunday | Not offered; labelled “to be confirmed” on the calendar |
+| Counselling programme | Five topic headings; no session content shown |
+| Form C | The counsellor presses Send Form C and the send date is recorded; how it actually reaches the couple is to be confirmed |
+| “Other approved information” sent with Form C | A Send information action that records what was sent and when; what it covers is to be confirmed |
+| Who reviews attire, and the criteria | The Marriage Counsellor; approve, or request a correction with a comment |
+| Attire deadline | 21 days before the wedding |
+| Announcement start: automatic or authorised | Automatic from the confirmed date |
+| Attire not approved by the deadline | Flagged overdue to the counsellor and candidate; announcement dates unchanged |
+| Formalities notice and Worship reminders | Shown with their dates and who is told, and listed in the counsellor’s milestone queue; nobody marks them complete in the prototype |
+| Reminder time of day and channel | Not modelled; assumed to be email |
+| The wedding date changes after Form C or attire | Not handled in the prototype |
+| Bereavement approval, payment checks and follow-up; conferences; Views; food bank and welfare; outreach figures | Placeholder pages only, listing what is known and what is being confirmed |
+| Email code and identity check (not mentioned in the update) | Email code stays at sign-up; the photo ID moves into the full form |
+
+## For the department: points in the update that conflict
+
+1. **Announcement timing is described two ways.** One passage says announcements start the week after
+   attire approval and run for three weeks. Others tie them to the three Sundays before the wedding.
+   The prototype follows the second, which is more specific and repeated. Under that rule the
+   four-Sundays formalities notice comes about a week before the attire deadline, so attire approval
+   can’t be a strict precondition.
+2. **The Pastor’s role changed** from introducing the candidate (PRD v1.1) to referring them to the
+   counsellor. The Pastor’s questionnaire is kept; its result is now a referral.
+3. **When the wedding date is chosen.** The journey puts date selection before counselling; the date
+   rules say it is chosen as counselling begins. The prototype asks for it as counselling opens, which
+   fits both.
+4. **Identity check and email code** aren’t mentioned in the update, so both are kept as above.

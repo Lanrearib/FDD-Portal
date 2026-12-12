@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { Check, FileOutput, Megaphone, Shirt } from "lucide-react";
+import { BellRing, Check, FileOutput, Megaphone, Shirt } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/components/toast";
 import { Button, ButtonLink, StatusPill } from "@/components/ui";
@@ -15,7 +15,7 @@ const couples: { names: string; wedding: string; href: string; attire: string; a
   { names: "Wale Adisa and Ronke Bello", wedding: "2026-11-07", href: "/staff/candidates/c15", attire: "1 of 3 approved, 1 to review" },
 ];
 
-type Item = { id: string; kind: "formC" | "attire" | "announcement"; title: string; who: string; date: string; href: string; note?: string };
+type Item = { id: string; kind: "formC" | "attire" | "announcement" | "notice"; title: string; who: string; date: string; href: string; note?: string };
 
 function items(): Item[] {
   const out: Item[] = [];
@@ -23,20 +23,25 @@ function items(): Item[] {
     const m = weddingMilestones(c.wedding);
     out.push({ id: `${c.names}-formC`, kind: "formC", title: "Send Form C (Marriage Registry)", who: c.names, date: m.formC, href: c.href });
     if (!c.attireDone) out.push({ id: `${c.names}-attire`, kind: "attire", title: "Attire videos due", who: c.names, date: m.attire, href: c.href, note: c.attire });
+    out.push({ id: `${c.names}-formalities`, kind: "notice", title: "Wedding formalities notice", who: c.names, date: m.formalitiesNotice, href: c.href, note: "Sent to you, the Pastor and the couple" });
+    m.worshipReminders.forEach((d, i) =>
+      out.push({ id: `${c.names}-worship${i}`, kind: "notice", title: `Worship reminder (${i === 0 ? "Friday" : "Saturday"})`, who: c.names, date: d, href: c.href, note: "Tell Worship about Sunday’s first announcement" }),
+    );
     m.announcementSundays.forEach((d, i) =>
       out.push({ id: `${c.names}-a${i}`, kind: "announcement", title: `Announcement ${i + 1} of 3`, who: c.names, date: d, href: c.href, note: "Added to the Sunday notices automatically" }),
     );
   }
   // Show the next two weeks, plus anything already overdue that isn't done.
   return out
-    .filter((x) => daysBetween(TODAY, x.date) <= 14 && daysBetween(TODAY, x.date) >= (x.kind === "announcement" ? 0 : -60))
+    .filter((x) => daysBetween(TODAY, x.date) <= 14 && daysBetween(TODAY, x.date) >= (x.kind === "announcement" || x.kind === "notice" ? 0 : -60))
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
-const icons = { formC: FileOutput, attire: Shirt, announcement: Megaphone };
+const icons = { formC: FileOutput, attire: Shirt, announcement: Megaphone, notice: BellRing };
 
 export function MilestoneQueue() {
-  const [sent, setSent] = useState<Record<string, boolean>>({ "Wale Adisa and Ronke Bello-formC": true, "Chidi Obi and Ada Nnaji-formC": true });
+  // Form C send dates (Update v2 §4: record send status and date).
+  const [sent, setSent] = useState<Record<string, string>>({ "Wale Adisa and Ronke Bello-formC": "Sat 26 Sept", "Chidi Obi and Ada Nnaji-formC": "Sat 19 Sept" });
   const { toast, toastNode } = useToast();
   const list = items().filter((x) => !(x.kind === "formC" && sent[x.id] && daysBetween(TODAY, x.date) < 0));
 
@@ -69,22 +74,25 @@ export function MilestoneQueue() {
               </div>
               {x.kind === "formC" ? (
                 isSent ? (
-                  <StatusPill tone="ok">Sent</StatusPill>
+                  <StatusPill tone="ok">Sent {isSent}</StatusPill>
                 ) : (
-                  <Button
-                    size="sm"
-                    onClick={() => {
-                      setSent((s) => ({ ...s, [x.id]: true }));
-                      toast(`Form C sent to ${x.who}.`);
-                    }}
-                  >
-                    <Check className="size-4" strokeWidth={2.5} aria-hidden />
-                    Send Form C
-                  </Button>
+                  <>
+                    {days < 0 && <StatusPill tone="bad">Overdue by {-days} day{days === -1 ? "" : "s"}</StatusPill>}
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        setSent((s) => ({ ...s, [x.id]: "today" }));
+                        toast(`Form C sent to ${x.who}.`);
+                      }}
+                    >
+                      <Check className="size-4" strokeWidth={2.5} aria-hidden />
+                      Send Form C
+                    </Button>
+                  </>
                 )
               ) : (
                 <>
-                  <StatusPill tone={days < 0 ? "bad" : x.kind === "attire" ? "action" : "info"}>
+                  <StatusPill tone={days < 0 ? "bad" : x.kind === "attire" || x.kind === "notice" ? "action" : "info"}>
                     {days < 0 ? `Overdue by ${-days} day${days === -1 ? "" : "s"}` : days === 0 ? "Today" : `In ${days} day${days === 1 ? "" : "s"}`}
                   </StatusPill>
                   <ButtonLink href={x.href} size="sm" variant="secondary">

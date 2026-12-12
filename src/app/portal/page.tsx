@@ -119,7 +119,7 @@ function AppointmentCard({ appointment }: { appointment: AppointmentView | null 
     );
   }
   const statusPill = {
-    required: { tone: "action" as const, label: "Appointment Required" },
+    required: { tone: "action" as const, label: appointment.couple ? "Appointment Required" : "Counsellor Appointment Required" },
     requested: { tone: "wait" as const, label: "Requested" },
     scheduled: { tone: "info" as const, label: "Scheduled" },
     completed: { tone: "ok" as const, label: "Completed" },
