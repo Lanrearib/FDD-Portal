@@ -7,9 +7,9 @@
 */
 
 @theme {
-  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
 
-  /* Palette test (branch palette-test): blue primary, navy secondary, cool greys, Poppins. */
+  /* Palette test (branch palette-test): blue primary, navy secondary, cool greys. */
   --color-primary: #5a81fa;
   --color-primary-strong: #2c3d8f;
   --color-primary-soft: #e3eaff;
@@ -29,7 +29,7 @@
   --color-line: #e7eaf3;
   --color-line-strong: #d3d8e8;
 
-  /* The old peach accent becomes the primary blue; lilac becomes the navy secondary. */
+  /* The old peach accent (current step, highlights) becomes navy; lilac becomes navy too. */
   --color-peach: #2c3d8f;
   --color-peach-soft: #e3eaff;
   --color-lilac: #2c3d8f;
@@ -46,7 +46,7 @@
 
   --radius-frame: 28px;
   --radius-panel: 22px;
-  --radius-card: 18px;
+  --radius-card: 16px;
   --radius-field: 12px;
 
   --shadow-frame: 0 30px 80px -30px rgb(44 61 143 / 0.22), 0 2px 6px rgb(44 61 143 / 0.05);
@@ -80,6 +80,7 @@ body {
   color: var(--color-ink);
   background-color: var(--color-frame);
   min-height: 100dvh;
+  font-feature-settings: "ss01", "cv11";
   
 }
 
@@ -103,7 +104,7 @@ body {
   font-size: 1.25rem;
   line-height: 1.25;
   letter-spacing: -0.018em;
-  font-weight: 600;
+  font-weight: 650;
 }
 .t-h3 {
   font-size: 1.0625rem;

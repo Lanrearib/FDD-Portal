@@ -1,12 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins } from "next/font/google";
+import { Instrument_Sans } from "next/font/google";
 import { DemoSwitcher } from "@/components/demo-switcher";
 import "./globals.css";
 
-const poppins = Poppins({
-  variable: "--font-poppins",
+const instrument = Instrument_Sans({
+  variable: "--font-instrument",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -25,7 +24,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GB" className={`${poppins.variable} antialiased`}>
+    <html lang="en-GB" className={`${instrument.variable} antialiased`}>
       <body>
         {children}
         <DemoSwitcher />
