@@ -23,6 +23,8 @@ const groups: { title: string; screens: { href: string; label: string }[] }[] = 
       { href: "/recover", label: "Reset password" },
       { href: "/counselling", label: "Couple counselling request" },
       { href: "/bereavement", label: "Bereavement support request" },
+      { href: "/services", label: "Department services" },
+      { href: "/services/outreach", label: "Service placeholder: outreach" },
       { href: "/this-page-does-not-exist", label: "Page not found" },
     ],
   },
@@ -94,6 +96,7 @@ const groups: { title: string; screens: { href: string; label: string }[] }[] = 
       { href: "/staff/messages", label: "Messages" },
       { href: "/staff/support", label: "Support requests" },
       { href: "/staff/reports", label: "Reports (Ikeja Zone)" },
+      { href: "/staff/services", label: "Department services" },
     ],
   },
   {

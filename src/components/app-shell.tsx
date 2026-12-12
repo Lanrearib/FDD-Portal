@@ -3,6 +3,7 @@
 import clsx from "clsx";
 import {
   FileStack,
+  LayoutList,
   CalendarDays,
   ChartColumn,
   FileText,
@@ -58,6 +59,7 @@ const navSets: Record<ShellVariant, { home: string; label: string; items: NavIte
       { href: "/staff/appointments", label: "Appointments", icon: CalendarDays },
       { href: "/staff/messages", label: "Messages", icon: MessageCircle, badge: 3 },
       { href: "/staff/support", label: "Support requests", icon: LifeBuoy },
+      { href: "/staff/services", label: "Department services", icon: LayoutList },
       { href: "/staff/reports", label: "Reports", icon: ChartColumn },
     ],
   },

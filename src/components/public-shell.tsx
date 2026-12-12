@@ -10,7 +10,7 @@ import { ButtonLink } from "./ui";
 const links = [
   { href: "/#marriage", label: "Marriage process" },
   { href: "/counselling", label: "Counselling" },
-  { href: "/bereavement", label: "Bereavement support" },
+  { href: "/services", label: "Services" },
   { href: "/#resources", label: "Resources" },
 ];
 
@@ -35,7 +35,7 @@ export function PublicHeader() {
               <li key={l.href}>
                 <Link
                   href={l.href}
-                  className="rounded-full px-3.5 py-2 text-[14px] text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+                  className="rounded-full px-3.5 py-2 text-[14px] whitespace-nowrap text-ink-2 transition-colors hover:bg-surface hover:text-ink"
                 >
                   {l.label}
                 </Link>
@@ -106,6 +106,7 @@ export function PublicFooter() {
             <li><Link className="hover:text-ink" href="/start">Marriage process</Link></li>
             <li><Link className="hover:text-ink" href="/counselling">Counselling for couples</Link></li>
             <li><Link className="hover:text-ink" href="/bereavement">Bereavement support</Link></li>
+            <li><Link className="hover:text-ink" href="/services">All department services</Link></li>
           </ul>
         </div>
         <div>

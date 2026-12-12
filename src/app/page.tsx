@@ -128,7 +128,7 @@ export default function Landing() {
                 <h3 className="t-h2">The marriage process</h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
                   A guided path that follows the church’s procedure. The brother and the sister each
-                  register on their own, and each is introduced by their own Pastor.
+                  register on their own, and each is referred by their own Pastor.
                 </p>
               </div>
               <ButtonLink href="/start">Start the process</ButtonLink>

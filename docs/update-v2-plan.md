@@ -17,8 +17,8 @@ Section numbers in brackets refer to the update.
 | 2. Counsellor operations | Done, tested (`e2e/counsellor-v2.spec.ts`) |
 | 3. Post-introduction milestones | Done, tested (`e2e/post-introduction-v2.spec.ts`; calendar rules in `src/lib/church-calendar.ts`) |
 | 4. Date-driven stages | Done, tested (`e2e/date-driven-v2.spec.ts`) |
-| 5. Other departmental services | Next |
-| 6. Verification and hand-off | Not started |
+| 5. Other departmental services | Done, tested (`e2e/services-v2.spec.ts`; content in `src/lib/services.ts`) |
+| 6. Verification and hand-off | Next |
 
 ---
 
