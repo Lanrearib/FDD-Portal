@@ -1319,7 +1319,11 @@ const attireTone: Record<Extract<Panel, { kind: "wedding" }>["attire"][number]["
 };
 
 function Wedding({ record, panel, act }: { record: CaseRecord; panel: Extract<Panel, { kind: "wedding" }>; act: Act }) {
-  const m = weddingMilestones(panel.wedding);
+  // A changed date moves every milestone; work already done stays done (decided 12 Dec 2026).
+  const [wedding, setWedding] = useState(panel.wedding);
+  const [changing, setChanging] = useState(false);
+  const [changedFrom, setChangedFrom] = useState<string | null>(null);
+  const m = weddingMilestones(wedding);
   const [attire, setAttire] = useState(panel.attire);
   const [returningIdx, setReturningIdx] = useState<number | null>(null);
   const day = (d: string) => formatDay(d, { weekday: "short", day: "numeric", month: "short" });
@@ -1328,8 +1332,8 @@ function Wedding({ record, panel, act }: { record: CaseRecord; panel: Extract<Pa
   const [infoOpen, setInfoOpen] = useState(false);
   const [info, setInfo] = useState("");
   const [infoError, setInfoError] = useState<string | null>(null);
-  const plan = announcementPlan(panel.wedding);
-  const overdue = attireOverdue(panel.wedding, attire.map((a) => a.status));
+  const plan = announcementPlan(wedding);
+  const overdue = attireOverdue(wedding, attire.map((a) => a.status));
   const schedule = [
     { key: "formC", date: m.formC, label: "Form C (Marriage Registry)", done: Boolean(formCSent), notify: "The couple" },
     { key: "attire", date: m.attire, label: "Attire videos due", done: attire.every((a) => a.status === "Approved"), notify: "The couple" },
@@ -1344,10 +1348,46 @@ function Wedding({ record, panel, act }: { record: CaseRecord; panel: Extract<Pa
     <PanelCard
       status="Wedding preparation"
       tone="info"
-      meta={<>Wedding <span className="font-semibold text-ink">{formatDay(panel.wedding, { weekday: "long", day: "numeric", month: "long" })}</span></>}
+      meta={<>Wedding <span className="font-semibold text-ink">{formatDay(wedding, { weekday: "long", day: "numeric", month: "long" })}</span></>}
       title={`${record.firstName} and ${panel.partner}: attire and milestones`}
       intro="Dates come from the confirmed wedding date. Late attire is flagged here but never moves the announcements."
     >
+      <div className="mt-5 flex flex-wrap items-center gap-3 rounded-[14px] bg-sunken/70 p-3.5">
+        <CalendarCheck className="size-4 shrink-0 text-muted" aria-hidden />
+        <p className="min-w-0 flex-1 text-[14px]">
+          <span className="font-medium">{formatDay(wedding, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span>
+          <span className="block text-[12.5px] text-muted">
+            {changedFrom ? `Changed today from ${changedFrom}. Every date below has moved with it.` : "Confirmed on the church calendar"}
+          </span>
+        </p>
+        <Button size="sm" variant="secondary" onClick={() => setChanging(true)}>
+          Change wedding date
+        </Button>
+      </div>
+      <ChangeWeddingDate
+        open={changing}
+        onClose={() => setChanging(false)}
+        current={wedding}
+        couple={`${record.firstName} and ${panel.partner}`}
+        onConfirm={(next, reason) => {
+          const was = formatDay(wedding, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+          const now = formatDay(next, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+          const nm = weddingMilestones(next);
+          setChangedFrom(was);
+          setWedding(next);
+          setChanging(false);
+          act({
+            log: "Changed the wedding date",
+            detail: `From ${was} to ${now}. ${reason}`,
+            toast: `Wedding moved to ${now}. ${record.firstName} and ${panel.partner} have been emailed the new dates.`,
+            message: `Your wedding date has changed to ${now}. Every date in your Wedding page has moved with it: Form C ${formatDay(nm.formC)}, attire videos ${formatDay(nm.attire)}, and announcements on ${nm.announcementSundays.map((d) => formatDay(d, { day: "numeric", month: "short" })).join(", ")}. Anything you’ve already done stays done.`,
+            stages: [
+              { key: "date", patch: { state: "done", status: "Completed", detail: `${now}, confirmed (changed from ${was})` } },
+              { key: "announcements", patch: { detail: `First Sunday ${formatDay(nm.announcementSundays[0])}` } },
+            ],
+          });
+        }}
+      />
       {overdue && (
         <p role="alert" className="mt-5 rounded-[14px] bg-bad-soft/60 p-3.5 text-[14px]">
           Attire is overdue: not every video was approved by {day(m.attire)}. Follow up with the couple. The announcement dates don’t change.
@@ -1484,6 +1524,90 @@ function Wedding({ record, panel, act }: { record: CaseRecord; panel: Extract<Pa
         ))}
       </ol>
     </PanelCard>
+  );
+}
+
+/* Change a confirmed wedding date: the new date must pass the church-calendar checks; every milestone moves. */
+function ChangeWeddingDate({ open, onClose, current, couple, onConfirm }: { open: boolean; onClose: () => void; current: string; couple: string; onConfirm: (next: string, reason: string) => void }) {
+  const [next, setNext] = useState("");
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [reasonError, setReasonError] = useState<string | null>(null);
+  const short = (d: string) => formatDay(d, { weekday: "short", day: "numeric", month: "short" });
+  const valid = next && next !== current && canConfirm(next);
+  const before = weddingMilestones(current);
+  const after = valid ? weddingMilestones(next) : null;
+  const rows = after
+    ? [
+        { label: "Form C", from: before.formC, to: after.formC },
+        { label: "Attire videos due", from: before.attire, to: after.attire },
+        { label: "Formalities notice", from: before.formalitiesNotice, to: after.formalitiesNotice },
+        { label: "Announcements", from: before.announcementSundays[0], to: after.announcementSundays[0], range: [before.announcementSundays[2], after.announcementSundays[2]] },
+      ]
+    : [];
+  function pick(v: string) {
+    setNext(v);
+    if (!v) return setError(null);
+    if (v === current) return setError("That’s the current date.");
+    const d = calendarDay(v);
+    setError(d.status === "available" ? null : `Not available on the church calendar: ${(d.reason ?? "not a church-approved wedding day").toLowerCase()}.`);
+  }
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      size="lg"
+      title="Change the wedding date"
+      description={`Form C, the attire deadline, the notices and the three announcement Sundays all move with it. Anything ${couple} have already done stays done.`}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            disabled={!valid}
+            onClick={() => {
+              if (reason.trim().length < 10) return setReasonError("Say why the date is changing, so it’s on the record.");
+              onConfirm(next, reason.trim());
+              setNext("");
+              setReason("");
+            }}
+          >
+            Change date and tell the couple
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <Field label="New wedding date" hint="Saturdays and church-approved holidays, at least ten weeks from today" error={error}>
+          <Input type="date" value={next} onChange={(e) => pick(e.target.value)} />
+        </Field>
+        {after && (
+          <table className="w-full text-[13.5px]">
+            <caption className="sr-only">How the dates move</caption>
+            <thead>
+              <tr className="text-left text-[12px] text-muted">
+                <th scope="col" className="pb-1.5 font-medium">Milestone</th>
+                <th scope="col" className="pb-1.5 font-medium">Was</th>
+                <th scope="col" className="pb-1.5 font-medium">Now</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line/80">
+              {rows.map((r) => (
+                <tr key={r.label}>
+                  <th scope="row" className="py-2 text-left font-medium">{r.label}</th>
+                  <td className="py-2 text-muted tabular-nums">{short(r.from)}{r.range && ` to ${short(r.range[0])}`}</td>
+                  <td className="py-2 tabular-nums">{short(r.to)}{r.range && ` to ${short(r.range[1])}`}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        <Field label="Why is it changing?" error={reasonError}>
+          <Textarea value={reason} onChange={(e) => { setReason(e.target.value); setReasonError(null); }} placeholder="For example, the couple asked for a later date after a family bereavement" className="min-h-20" />
+        </Field>
+      </div>
+    </Modal>
   );
 }
 

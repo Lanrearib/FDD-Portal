@@ -89,4 +89,29 @@ test.describe("Update v2: wedding preparation screens", () => {
     await page.getByRole("button", { name: "Send", exact: true }).click();
     await expect(page.getByText("Sent today: Wedding-day order of service")).toBeVisible();
   });
+
+  test("the counsellor changes a confirmed wedding date and every milestone moves, keeping work already done", async ({ page }) => {
+    await page.goto("/staff/candidates/c15");
+    await page.getByRole("button", { name: "Change wedding date" }).click();
+    const dialog = page.getByRole("dialog");
+    const date = dialog.getByLabel("New wedding date");
+    await date.fill("2027-01-09");
+    await expect(dialog.getByText(/another wedding is confirmed/)).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Change date and tell the couple" })).toBeDisabled();
+    await date.fill("2027-01-16");
+    const formC = dialog.getByRole("row", { name: /Form C/ });
+    await expect(formC).toContainText("Sat 26 Sept");
+    await expect(formC).toContainText("Sat 5 Dec");
+    await dialog.getByRole("button", { name: "Change date and tell the couple" }).click();
+    await expect(dialog.getByText(/Say why the date is changing/)).toBeVisible();
+    await dialog.getByLabel("Why is it changing?").fill("The couple asked for a later date.");
+    await dialog.getByRole("button", { name: "Change date and tell the couple" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText("Changed today from Sat, 7 Nov 2026")).toBeVisible();
+    await expect(page.getByText("Saturday, 16 January 2027")).toBeVisible();
+    // Work already done stays done.
+    await expect(page.getByText("Sent Sat 26 Sept").first()).toBeVisible();
+    await expect(page.getByText("Approved", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("Attire is overdue")).toHaveCount(0);
+  });
 });
